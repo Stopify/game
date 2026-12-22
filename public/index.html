@@ -2,1850 +2,1105 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Blob Arena</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>NEON TRAIL // Snake × TRON</title>
 <style>
 :root{
-  --bg:#090c10;
-  --bg-card:#11151c;
-  --bg-card-header:#171d26;
-  --grid:#141b24;
-  --panel:rgba(16,21,29,0.92);
-  --panel-b:#1f2937;
-  --panel-border:rgba(0,255,136,0.22);
+  --bg:#06080d;
+  --panel:rgba(12,16,24,0.88);
+  --border:rgba(0,229,255,0.22);
   --neon:#00ff88;
-  --neon-glow:rgba(0,255,136,0.35);
-  --neon-cyan:#00e5ff;
+  --cyan:#00e5ff;
+  --danger:#ff3366;
+  --gold:#ffd166;
   --text:#f0f6fc;
   --sub:#8b949e;
-  --accent:#00ff88;
-  --accent-hover:#2ee59d;
-  --accent2:#ff3366;
-  --gold:#ffd166;
-  --danger:#ff3860;
 }
 *{margin:0;padding:0;box-sizing:border-box;}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"SF Pro Display",sans-serif;}
-canvas{display:block;width:100%;height:100%;touch-action:none;}
+html,body{
+  height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  user-select:none;-webkit-user-select:none;
+}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;}
 
-/* Start Screen — Sleek Dark Hardware / Synth VST Aesthetic */
-#start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%, #151d28 0%, #080a0e 85%);z-index:10;padding:16px;overflow:auto;}
+/* Start Screen */
+#start{
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 35%, #111927 0%, #05070b 85%);
+  z-index:20;padding:16px;overflow:auto;
+}
 #card{
-  background:linear-gradient(180deg, #161c24 0%, #0e1218 100%);
-  border:1px solid rgba(0,255,136,0.25);
-  border-radius:18px;
-  padding:26px 28px;
-  width:min(380px,94vw);
-  text-align:center;
-  box-shadow:0 12px 40px rgba(0,0,0,0.8), 0 0 25px rgba(0,255,136,0.08), inset 0 1px 1px rgba(255,255,255,0.12);
+  background:linear-gradient(180deg,#121824 0%,#0a0e15 100%);
+  border:1px solid rgba(0,229,255,0.28);
+  border-radius:18px;padding:28px;width:min(390px,94vw);text-align:center;
+  box-shadow:0 16px 50px rgba(0,0,0,0.85), 0 0 32px rgba(0,229,255,0.1);
 }
-#card .brand{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--neon);margin-bottom:4px;font-weight:800;}
-#card h1{font-size:24px;font-weight:900;letter-spacing:-0.5px;color:#fff;margin-bottom:6px;text-shadow:0 0 18px rgba(0,255,136,0.3);}
-#card p{color:var(--sub);font-size:12px;margin-bottom:16px;line-height:1.45;}
+.brand{
+  font-size:10px;letter-spacing:3.5px;text-transform:uppercase;
+  color:var(--cyan);font-weight:800;margin-bottom:6px;
+}
+#card h1{
+  font-size:28px;font-weight:900;letter-spacing:1px;color:#fff;margin-bottom:8px;
+  text-shadow:0 0 20px rgba(0,229,255,0.4);
+}
+#card p{color:var(--sub);font-size:12.5px;line-height:1.5;margin-bottom:18px;}
 
-#name,#lobby{
+.field{
   width:100%;padding:11px 14px;border-radius:10px;
-  border:1px solid rgba(255,255,255,0.1);
-  background:#0b0e14;color:#fff;font-size:14px;margin-bottom:10px;
-  outline:none;transition:border-color .2s, box-shadow .2s;
+  border:1px solid rgba(255,255,255,0.12);background:#080b11;
+  color:#fff;font-size:14px;margin-bottom:10px;outline:none;
+  transition:border-color .2s, box-shadow .2s;
 }
-#name:focus,#lobby:focus{
-  border-color:var(--neon);
-  box-shadow:0 0 10px rgba(0,255,136,0.25);
-}
+.field:focus{border-color:var(--cyan);box-shadow:0 0 12px rgba(0,229,255,0.25);}
+
 #lobbyRow{display:flex;gap:8px;margin-bottom:14px;}
-#lobbyRow input{flex:1;text-align:center;letter-spacing:3px;font-weight:800;text-transform:uppercase;}
+#lobbyRow input{flex:1;margin-bottom:0;text-align:center;letter-spacing:3px;font-weight:800;text-transform:uppercase;}
 #lobbyRow button{
-  padding:0 14px;border-radius:10px;border:1px solid rgba(0,255,136,0.25);
-  background:#131822;color:var(--neon);cursor:pointer;font-size:11px;font-weight:700;
+  padding:0 14px;border-radius:10px;border:1px solid rgba(0,229,255,0.3);
+  background:#111824;color:var(--cyan);cursor:pointer;font-size:11px;font-weight:800;
   transition:all .15s;
 }
-#lobbyRow button:hover{background:#1a2332;border-color:var(--neon);box-shadow:0 0 10px rgba(0,255,136,0.25);}
+#lobbyRow button:hover{background:#182334;border-color:var(--cyan);}
 
-#colors{display:flex;gap:8px;justify-content:center;margin-bottom:14px;}
-.swatch{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .15s, border-color .15s;}
-.swatch:hover{transform:scale(1.15);}
-.swatch.sel{border-color:#fff;box-shadow:0 0 10px var(--neon);}
+#colors{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px;}
+.swatch{
+  width:24px;height:24px;border-radius:50%;cursor:pointer;
+  border:2px solid transparent;transition:transform .15s, border-color .15s;
+}
+.swatch:hover{transform:scale(1.18);}
+.swatch.sel{border-color:#fff;transform:scale(1.18);box-shadow:0 0 12px currentColor;}
 
-#editorWrap{margin-bottom:14px;}
-#editorWrap .lbl{font-size:11px;color:var(--sub);margin-bottom:6px;font-weight:600;letter-spacing:0.5px;}
-#editor{
-  width:180px;height:180px;image-rendering:pixelated;border-radius:50%;
-  border:2px solid rgba(0,255,136,0.3);background:#090c10;cursor:crosshair;touch-action:none;
-  box-shadow:0 0 16px rgba(0,255,136,0.1), inset 0 0 10px rgba(0,0,0,0.8);
+.controls-box{
+  background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);
+  border-radius:10px;padding:10px 12px;margin-bottom:16px;
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;color:var(--sub);
 }
-#clearSkin{
-  margin-top:8px;font-size:11px;background:#131822;border:1px solid rgba(255,255,255,0.1);
-  color:var(--sub);padding:5px 12px;border-radius:6px;cursor:pointer;font-weight:600;transition:all .15s;
-}
-#clearSkin:hover{color:#fff;border-color:rgba(255,255,255,0.25);}
-#photoSkin{display:none;}
-#photoUpload{
-  display:inline-flex;align-items:center;justify-content:center;margin-top:8px;
-  padding:6px 12px;border-radius:6px;border:1px solid rgba(0,229,255,0.35);
-  color:var(--neon-cyan);background:#131822;cursor:pointer;font-size:11px;font-weight:700;
-}
-#photoUpload:hover{border-color:var(--neon-cyan);box-shadow:0 0 10px rgba(0,229,255,0.2);}
-#photoStatus{min-height:15px;margin-top:5px;font-size:10px;color:var(--sub);}
+.controls-box b{color:#fff;display:block;font-size:11.5px;margin-bottom:2px;}
 
 #play{
   width:100%;padding:13px;border:none;border-radius:10px;
-  background:linear-gradient(180deg, #00ff88 0%, #05d572 100%);
-  color:#041a10;font-weight:900;font-size:15px;letter-spacing:0.5px;
-  cursor:pointer;margin-top:14px;box-shadow:0 0 20px rgba(0,255,136,0.35);
-  transition:all .15s;
+  background:linear-gradient(135deg, #00e5ff 0%, #00ff88 100%);
+  color:#041512;font-weight:900;font-size:15px;letter-spacing:1px;
+  cursor:pointer;box-shadow:0 0 24px rgba(0,229,255,0.35);transition:all .15s;
 }
-#play:hover{transform:translateY(-1px);box-shadow:0 0 26px rgba(0,255,136,0.55);}
+#play:hover{transform:translateY(-1px);box-shadow:0 0 32px rgba(0,255,136,0.5);}
 #play:active{transform:translateY(1px);}
-#status{margin-top:12px;font-size:11.5px;color:var(--sub);}
+#status{margin-top:10px;font-size:11px;color:var(--sub);}
 
-/* HUD & Stats Panel — Precision Dark Synth Hardware Look */
+/* Minimal HUD */
 #hud{
-  position:fixed;left:14px;bottom:14px;z-index:5;
-  background:linear-gradient(180deg, rgba(19,25,34,0.94) 0%, rgba(11,15,22,0.96) 100%);
-  backdrop-filter:blur(10px);
-  border:1px solid rgba(0,255,136,0.22);
-  border-radius:14px;padding:12px 16px;font-size:13px;display:none;
-  min-width:240px;max-width:300px;
-  box-shadow:0 8px 30px rgba(0,0,0,0.65), 0 0 15px rgba(0,255,136,0.06), inset 0 1px 0 rgba(255,255,255,0.1);
+  position:fixed;left:16px;top:16px;z-index:10;display:none;
+  background:var(--panel);backdrop-filter:blur(10px);
+  border:1px solid var(--border);border-radius:12px;padding:12px 16px;
+  min-width:210px;box-shadow:0 8px 28px rgba(0,0,0,0.55);
 }
-#hud .top-row{display:flex;justify-content:space-between;align-items:center;}
-#hud .lvl{font-weight:900;color:var(--neon);text-shadow:0 0 8px rgba(0,255,136,0.4);letter-spacing:0.5px;}
-#hud .xp-val{font-size:11px;color:var(--sub);font-weight:700;}
+.hud-row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:6px;}
+.hud-row:last-child{margin-bottom:0;}
+.hud-lbl{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--sub);font-weight:700;}
+.hud-val{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;color:#fff;}
+.hud-val.accent{color:var(--cyan);}
+.hud-val.gold{color:var(--gold);}
+.hud-val.alive{color:var(--neon);}
 
-.bar-wrap{margin-top:7px;}
-.bar-lbl{display:flex;justify-content:space-between;font-size:9.5px;color:var(--sub);font-weight:700;margin-bottom:3px;letter-spacing:0.3px;}
-.bar-track{height:6px;background:#0b0e14;border:1px solid rgba(255,255,255,0.06);border-radius:4px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,0.6);}
-.bar-fill{height:100%;border-radius:4px;width:0%;transition:width 0.08s linear;}
-#xpfill{background:linear-gradient(90deg, #00ff88, #00e5ff);box-shadow:0 0 8px rgba(0,255,136,0.5);}
-#hpfill{background:linear-gradient(90deg, #ff3366, #ff8844);box-shadow:0 0 8px rgba(255,51,102,0.4);}
-#dashfill{background:linear-gradient(90deg, #00e5ff, #00ff88);box-shadow:0 0 8px rgba(0,229,255,0.4);}
-#hpbar-track{height:8px;}
+/* Boost Bar (Bottom Center) */
+#boostHud{
+  position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:10;display:none;
+  background:var(--panel);backdrop-filter:blur(10px);
+  border:1px solid var(--border);border-radius:12px;padding:8px 14px;
+  width:min(260px,80vw);box-shadow:0 8px 28px rgba(0,0,0,0.55);
+}
+.boost-top{display:flex;justify-content:space-between;font-size:10px;font-weight:800;letter-spacing:1px;margin-bottom:5px;}
+#boostLabel{color:var(--cyan);}
+#boostState{color:var(--neon);font-variant-numeric:tabular-nums;}
+.boost-track{height:7px;background:#070a0f;border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);}
+#boostFill{height:100%;width:100%;border-radius:4px;background:linear-gradient(90deg,var(--cyan),var(--neon));transition:width .05s linear;}
 
-/* Build tracker */
-#buildPanel{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);}
-#buildHdr{display:flex;justify-content:space-between;font-size:9.5px;font-weight:800;letter-spacing:.8px;color:var(--neon);cursor:pointer;user-select:none;}
-#buildBody{max-height:210px;overflow-y:auto;}
-.brow{display:flex;align-items:center;gap:2px;margin-top:4px;}
-.blbl{width:52px;font-size:8.5px;font-weight:800;color:var(--sub);text-transform:uppercase;flex-shrink:0;}
-.arr{font-size:9px;color:#4a5568;}
-.chip{position:relative;width:19px;height:19px;border-radius:5px;font-size:10.5px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.1);background:#0b0e14;opacity:.3;cursor:help;}
-.chip.soon{opacity:.6;border-color:rgba(0,229,255,0.35);}
-.chip.avail{opacity:1;border-color:var(--neon-cyan);box-shadow:0 0 6px rgba(0,229,255,0.45);}
-.chip.maxed{border-color:var(--gold);box-shadow:0 0 7px rgba(255,209,102,.55);background:rgba(255,209,102,.14);}
-.chip.owned{opacity:1;border-color:var(--neon);background:rgba(0,255,136,0.16);box-shadow:0 0 6px rgba(0,255,136,0.35);}
-.chip i{position:absolute;right:-3px;bottom:-5px;font-size:8px;font-style:normal;font-weight:900;background:#05140d;color:var(--neon);border-radius:4px;padding:0 2px;}
-#buildNext{margin-top:7px;font-size:9px;color:var(--sub);line-height:1.35;}
-#buildNext b{color:var(--neon-cyan);}
-/* Detailed stats grid */
-#statsGrid{margin-top:8px;border-top:1px solid rgba(255,255,255,0.08);display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:10px;}
-.stat-item{display:flex;align-items:center;justify-content:space-between;color:var(--sub);font-weight:600;}
-.stat-val{font-weight:800;color:#fff;margin-left:4px;}
+/* Compact Leaderboard (Top Right) */
+#lb{
+  position:fixed;right:16px;top:16px;z-index:10;display:none;
+  background:var(--panel);backdrop-filter:blur(10px);
+  border:1px solid var(--border);border-radius:12px;padding:10px 12px;
+  width:210px;box-shadow:0 8px 28px rgba(0,0,0,0.55);
+}
+#lbHeader{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--sub);
+  font-weight:800;margin-bottom:7px;
+}
+#muteBtn{
+  background:none;border:1px solid rgba(255,255,255,0.14);color:var(--sub);
+  border-radius:6px;padding:2px 6px;font-size:10px;cursor:pointer;font-weight:700;
+}
+#muteBtn:hover{color:#fff;border-color:rgba(255,255,255,0.35);}
+.lb-row{
+  display:flex;align-items:center;gap:7px;font-size:11.5px;padding:2.5px 4px;
+  border-radius:5px;margin-bottom:2px;font-variant-numeric:tabular-nums;
+}
+.lb-row.me{background:rgba(0,229,255,0.14);font-weight:800;}
+.lb-row.dead{opacity:0.42;}
+.lb-rank{width:16px;color:var(--sub);font-size:10px;font-weight:700;}
+.lb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.lb-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lb-time{font-size:10.5px;color:var(--sub);}
 
-#shieldRow{font-size:10px;margin-top:6px;display:none;font-weight:800;letter-spacing:0.3px;}
-#zoneWarn{font-size:10px;color:#ff3366;margin-top:6px;display:none;font-weight:800;letter-spacing:0.3px;animation:warnPulse 1s infinite alternate;}
-@keyframes warnPulse{0%{opacity:0.6;} 100%{opacity:1;}}
-
-/* Kill announcement banner */
-#killBanner{
-  position:fixed;top:55px;left:50%;transform:translateX(-50%);
-  background:linear-gradient(180deg, #182230 0%, #0e141e 100%);
-  border:1px solid var(--neon);color:var(--neon);
-  padding:9px 22px;border-radius:30px;font-weight:900;font-size:14px;
-  display:none;z-index:9;box-shadow:0 0 25px rgba(0,255,136,0.4);
-  pointer-events:none;letter-spacing:0.5px;
+/* Center Overlays (Countdown / Spectator / Round Over) */
+#countdownOverlay{
+  position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+  pointer-events:none;z-index:12;flex-direction:column;
+}
+#countdownNum{
+  font-size:78px;font-weight:900;color:#fff;
+  text-shadow:0 0 36px rgba(0,229,255,0.75);
+}
+#countdownSub{
+  font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);
+  font-weight:800;margin-top:6px;background:rgba(6,8,13,0.75);padding:5px 12px;border-radius:20px;
 }
 
-#lobbyTag{
-  position:fixed;left:14px;top:14px;z-index:5;
-  background:rgba(17,22,30,0.85);backdrop-filter:blur(6px);
-  border:1px solid rgba(255,255,255,0.08);border-radius:10px;
-  padding:6px 12px;font-size:11px;color:var(--sub);display:none;font-weight:600;
+#specBanner{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:12;display:none;
+  background:rgba(15,10,16,0.9);border:1px solid rgba(255,51,102,0.45);
+  border-radius:12px;padding:9px 18px;text-align:center;
+  box-shadow:0 8px 28px rgba(0,0,0,0.6);
 }
-#lobbyTag b{color:var(--neon);}
-#pauseBtn{
-  position:fixed;right:14px;bottom:14px;z-index:5;
-  background:#131822;border:1px solid rgba(0,255,136,0.25);
-  border-radius:50%;width:42px;height:42px;font-size:16px;
-  cursor:pointer;display:none;color:#fff;transition:all .15s;
-}
-#pauseBtn:hover{border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,136,0.3);}
+#specBanner .title{font-size:12px;font-weight:900;letter-spacing:1.5px;color:var(--danger);}
+#specBanner .sub{font-size:11px;color:var(--sub);margin-top:2px;}
 
-/* Leaderboard */
-#board{
-  position:static;
-  background:linear-gradient(180deg, rgba(19,25,34,0.92) 0%, rgba(11,15,22,0.95) 100%);
-  backdrop-filter:blur(8px);
-  border:1px solid rgba(0,255,136,0.2);border-radius:12px;padding:10px 14px;
-  font-size:12px;display:block;min-width:210px;max-width:250px;
-  box-shadow:0 8px 24px rgba(0,0,0,0.6);
+#roundOverOverlay{
+  position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+  background:rgba(6,8,13,0.65);backdrop-filter:blur(4px);z-index:15;padding:16px;
 }
-#board h3{font-size:10.5px;color:var(--neon);text-transform:uppercase;margin-bottom:6px;letter-spacing:1px;font-weight:800;}
-#board div.row{display:flex;justify-content:space-between;padding:3px 0;font-weight:600;color:#c9d1d9;}
-
-/* Modals */
-#respawn,#pauseOverlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,7,10,0.82);backdrop-filter:blur(6px);z-index:9;}
-#respawn .box,#pauseOverlay .box{
-  background:linear-gradient(180deg, #171d26 0%, #0e1218 100%);
-  border:1px solid rgba(0,255,136,0.25);border-radius:16px;
-  padding:26px 30px;text-align:center;max-width:420px;
-  box-shadow:0 16px 50px rgba(0,0,0,0.85), 0 0 25px rgba(0,255,136,0.1);
+#roundOverCard{
+  background:linear-gradient(180deg,#131926 0%,#0b0f17 100%);
+  border:1px solid rgba(0,229,255,0.3);border-radius:16px;padding:24px 28px;
+  width:min(360px,92vw);text-align:center;
+  box-shadow:0 16px 48px rgba(0,0,0,0.8);
 }
-#respawn button,#pauseOverlay button{
-  margin-top:16px;padding:11px 22px;border:none;border-radius:10px;
-  background:linear-gradient(180deg, #00ff88 0%, #05d572 100%);
-  color:#05140d;font-weight:900;cursor:pointer;font-size:14px;
-  box-shadow:0 0 18px rgba(0,255,136,0.35);transition:all .15s;
+#roTag{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:4px;}
+#roWinner{font-size:24px;font-weight:900;margin-bottom:10px;}
+#roStats{
+  background:rgba(255,255,255,0.04);border-radius:10px;padding:10px 14px;
+  margin-bottom:12px;font-size:12.5px;line-height:1.7;color:var(--sub);
 }
-#respawn button:hover,#pauseOverlay button:hover{transform:translateY(-1px);box-shadow:0 0 24px rgba(0,255,136,0.5);}
-
-/* Upgrade Cards */
-#upgradeOverlay{position:fixed;left:14px;top:70px;z-index:9;display:none;max-width:260px;}
-#upgradeOverlay .box{
-  background:linear-gradient(180deg, #161c24 0%, #0d1117 100%);
-  border:1px solid var(--neon);border-radius:14px;padding:14px;
-  text-align:left;box-shadow:0 12px 35px rgba(0,0,0,0.7), 0 0 20px rgba(0,255,136,0.15);
-}
-#upgradeOverlay .hdr{font-size:12px;font-weight:900;color:var(--neon);margin-bottom:10px;letter-spacing:0.5px;text-transform:uppercase;}
-#upgradeCards{display:flex;flex-direction:column;gap:7px;}
-.upcard{
-  width:100%;padding:9px 11px;border:1px solid rgba(255,255,255,0.08);border-radius:10px;
-  cursor:pointer;background:#0d1117;color:var(--text);display:flex;align-items:center;
-  gap:9px;text-align:left;transition:all .15s ease;
-}
-.upcard:hover{background:#161d28;border-color:var(--neon);transform:translateX(3px);box-shadow:0 0 12px rgba(0,255,136,0.2);}
-.upcard.t2{border-color:rgba(0,229,255,0.3);}
-.upcard.t2:hover{border-color:var(--neon-cyan);box-shadow:0 0 12px rgba(0,229,255,0.25);}
-.upcard.t3{border-color:rgba(255,209,102,0.3);}
-.upcard.t3:hover{border-color:var(--gold);box-shadow:0 0 12px rgba(255,209,102,0.25);}
-.upcard.t4{border-color:rgba(255,51,102,0.45);}
-.upcard.t4:hover{border-color:var(--accent2);box-shadow:0 0 12px rgba(255,51,102,0.28);}
-.upcard .ic{font-size:20px;flex-shrink:0;}
-.upcard .txt{display:flex;flex-direction:column;min-width:0;flex:1;}
-.upcard .nm{font-weight:800;font-size:11.5px;display:flex;align-items:center;justify-content:space-between;}
-.upcard .ds{font-size:9.5px;color:var(--sub);line-height:1.3;margin-top:2px;font-weight:500;}
-.tier-badge{font-size:8px;padding:1px 5px;border-radius:4px;font-weight:800;}
-.t1 .tier-badge{background:#1e2530;color:#94a3b8;}
-.t2 .tier-badge{background:#0d2b33;color:var(--neon-cyan);}
-.t3 .tier-badge{background:#332b0d;color:var(--gold);}
-.t4 .tier-badge{background:#38121f;color:#ff8ca8;}
-.tree-preview{display:none;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.1);font-size:8.5px;color:var(--neon-cyan);line-height:1.35;font-weight:700;}
-.upcard:hover .tree-preview,.upcard:focus .tree-preview{display:block;}
-.upgrade-stats{display:grid;gap:4px;margin-top:6px;}
-.upgrade-stat{display:grid;grid-template-columns:54px 1fr 42px;gap:5px;align-items:center;color:var(--sub);font-size:8px;font-weight:800;}
-.upgrade-stat-bar{height:5px;border-radius:4px;background:#080b10;overflow:hidden;}
-.upgrade-stat-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--neon-cyan),var(--neon));}
-.upgrade-stat-value{text-align:right;color:#fff;}
-.t3 .tier-badge{background:#332900;color:var(--gold);}
-.stack-badge{font-size:8.5px;background:rgba(0,255,136,0.14);border:1px solid rgba(0,255,136,0.3);padding:1px 5px;border-radius:4px;color:var(--neon);font-weight:800;}
-.key-badge{font-size:9.5px;background:#1a2332;border:1px solid rgba(0,255,136,0.35);padding:1px 5px;border-radius:4px;color:var(--neon);font-weight:900;font-family:monospace;margin-right:6px;}
-
-#tip{position:fixed;z-index:30;display:none;pointer-events:none;max-width:230px;padding:8px 10px;border-radius:9px;background:#0d1117;border:1px solid var(--neon);box-shadow:0 8px 24px rgba(0,0,0,.7);font-size:11px;line-height:1.4;color:#dfe7ef;}
-#tip b{color:#fff;font-size:12px;} #tip .tr{color:var(--neon);font-weight:800;} #tip .tneed{color:#ff8ca8;font-weight:700;font-size:10px;}
-.sbar{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:9.5px;font-weight:700;color:var(--sub);}
-.sbar .sl{width:62px;flex-shrink:0;} .sbar .st{flex:1;height:6px;background:#0b0e14;border:1px solid rgba(255,255,255,.06);border-radius:4px;overflow:hidden;}
-.sbar .sf{height:100%;width:0;border-radius:4px;transition:width .15s;} .sbar .sv{width:42px;text-align:right;color:#fff;flex-shrink:0;}
-.bic{position:relative;display:inline-flex;width:17px;height:17px;align-items:center;justify-content:center;font-size:11px;background:#0b0e14;border:1px solid rgba(0,255,136,.3);border-radius:4px;margin:1px 1px 3px 0;cursor:help;}
-.bic i{position:absolute;right:-3px;bottom:-5px;font-size:8px;font-style:normal;font-weight:900;background:#05140d;color:var(--neon);border-radius:4px;padding:0 2px;}
-#rightCol{position:fixed;right:14px;top:14px;z-index:5;display:none;flex-direction:column;gap:10px;max-height:calc(100vh - 28px);overflow-y:auto;scrollbar-width:none;}
-#statPanel{background:linear-gradient(180deg,rgba(19,25,34,0.92) 0%,rgba(11,15,22,0.95) 100%);backdrop-filter:blur(8px);border:1px solid rgba(0,255,136,0.2);border-radius:12px;padding:10px 14px;min-width:210px;box-shadow:0 8px 24px rgba(0,0,0,0.6);}
-#statPanel h3{font-size:10.5px;color:var(--neon);text-transform:uppercase;margin-bottom:4px;letter-spacing:1px;font-weight:800;}
-.sbar.full .sl{color:var(--gold);} .sbar.full .sf{background:linear-gradient(90deg,#ffd166,#fff0b3)!important;box-shadow:0 0 8px rgba(255,209,102,.7);} .sbar.full .sv{color:var(--gold);}
+#roStats b{color:#fff;}
+#roNext{font-size:12px;color:var(--cyan);font-weight:700;}
 </style>
 </head>
 <body>
+
 <div id="start">
   <div id="card">
-    <div class="brand">Multiplayer Arena</div>
-    <h1>🟢 BLOB ARENA</h1>
-    <p>Eat pellets, level up, pick upgrades and fight other blobs. The center has bonus food but hurts you.</p>
-    <input id="name" maxlength="14" placeholder="Your name">
+    <div class="brand">Snake × TRON Arena</div>
+    <h1>NEON TRAIL</h1>
+    <p>Constantly moving. Permanent trails. Outmaneuver 11 rivals in an open arena—one touch and you're out.</p>
+    <input id="name" class="field" maxlength="14" placeholder="Pilot name">
     <div id="lobbyRow">
-      <input id="lobby" maxlength="6" placeholder="LOBBY">
-      <button id="randomLobby">Random</button>
+      <input id="lobby" class="field" maxlength="6" placeholder="LOBBY">
+      <button id="randomLobby" type="button">RANDOM</button>
     </div>
     <div id="colors"></div>
-    <div id="editorWrap">
-      <div class="lbl">DRAW YOUR BLOB</div>
-      <canvas id="editor" width="16" height="16"></canvas><br>
-      <button id="clearSkin">Reset to Solid</button>
-      <label id="photoUpload" for="photoSkin">Upload Blob Picture</label>
-      <input id="photoSkin" type="file" accept="image/*">
-      <div id="photoStatus">Optional: your picture will be cropped to fit your blob.</div>
+    <div class="controls-box">
+      <div><b>STEER</b>Mouse cursor (or WASD)</div>
+      <div><b>BOOST</b>Left Click / Space</div>
     </div>
-    <button id="play">PLAY</button>
-    <div id="status">Share your lobby code with friends to join the same match.</div>
+    <button id="play" type="button">ENTER ARENA</button>
+    <div id="status">Share a lobby code to play with friends, or enter PUBLIC.</div>
   </div>
 </div>
 
 <canvas id="c"></canvas>
-<div id="lobbyTag">Lobby: <b id="lobbyTagText"></b></div>
 
-<!-- HUD -->
 <div id="hud">
-  <div class="top-row">
-    <span class="lvl" id="lvlText">Lv 1</span>
-    <span class="xp-val" id="xpText">0 XP</span>
+  <div class="hud-row">
+    <span class="hud-lbl">Alive</span>
+    <span class="hud-val alive" id="hudAlive">12 / 12</span>
   </div>
-  <div class="bar-wrap">
-    <div class="bar-lbl"><span>XP</span><span id="xpPctText">0%</span></div>
-    <div class="bar-track"><div class="bar-fill" id="xpfill"></div></div>
+  <div class="hud-row">
+    <span class="hud-lbl">Rank</span>
+    <span class="hud-val accent" id="hudRank">#1 / 12</span>
   </div>
-  <div class="bar-wrap">
-    <div class="bar-lbl"><span>HP</span><span id="hpText">100/100</span></div>
-    <div class="bar-track" id="hpbar-track"><div class="bar-fill" id="hpfill" style="width:100%"></div></div>
+  <div class="hud-row">
+    <span class="hud-lbl">Time</span>
+    <span class="hud-val" id="hudTime">00:00.0</span>
   </div>
-  <div class="bar-wrap">
-    <div class="bar-lbl"><span>⚔️ DASH THRUSTER</span><span id="dashTimerText">READY</span></div>
-    <div class="bar-track"><div class="bar-fill" id="dashfill" style="width:100%"></div></div>
+  <div class="hud-row">
+    <span class="hud-lbl">Best</span>
+    <span class="hud-val gold" id="hudBest">00:00.0</span>
   </div>
-  <div id="shieldRow"></div>
-  <div id="zoneWarn">☠️ DANGER ZONE — TAKING DAMAGE</div>
-
-  <div id="buildPanel"><div id="buildHdr"><span>BUILD</span><span id="buildToggle">▾</span></div><div id="buildBody"></div></div>
-  <!-- Detailed Stats Display -->
 </div>
 
-<div id="killBanner"></div>
-<button id="pauseBtn">⏸</button>
-<div id="rightCol"><div id="board"><h3>LEADERBOARD</h3><div id="rows"></div></div><div id="statPanel"><h3>YOUR STATS</h3><div id="statBars"></div></div></div>
+<div id="boostHud">
+  <div class="boost-top">
+    <span id="boostLabel">BOOST [CLICK / SPACE]</span>
+    <span id="boostState">READY</span>
+  </div>
+  <div class="boost-track"><div id="boostFill"></div></div>
+</div>
 
-<div id="respawn"><div class="box">
-  <div id="deathMsg" style="font-size:18px;font-weight:900;color:var(--accent2);margin-bottom:8px;">YOU DIED!</div>
-  <div style="color:var(--sub);font-size:13px;margin-bottom:6px;">Final Level: <b id="finalLvl" style="color:#fff"></b></div>
-  <div style="color:var(--neon);font-size:13px;margin-bottom:8px;font-weight:700;">🌟 Kept XP: <b id="retainedXpText">0</b> (Respawn at Lv <span id="retainedLvlText">1</span>)</div>
-  <button id="respawnBtn">RESPAWN</button>
-</div></div>
+<div id="lb">
+  <div id="lbHeader">
+    <span id="lbLobby">LOBBY: PUBLIC</span>
+    <button id="muteBtn" type="button">SFX ON</button>
+  </div>
+  <div id="lbList"></div>
+</div>
 
-<div id="upgradeOverlay"><div class="box">
-  <div class="hdr">🎉 LEVEL UP! PICK AN UPGRADE:</div>
-  <div id="upgradeCards"></div>
-</div></div>
+<div id="countdownOverlay">
+  <div id="countdownNum">3</div>
+  <div id="countdownSub">AIM WITH MOUSE TO SET HEADING</div>
+</div>
 
-<div id="pauseOverlay"><div class="box">
-  <div style="font-size:18px;margin-bottom:6px;font-weight:800;color:#fff;">⏸ PAUSED</div>
-  <div style="color:var(--sub);font-size:12px;line-height:1.5;">Foes and the danger zone can still hurt you while paused.</div>
-  <button id="resumeBtn">RESUME</button>
-</div></div>
+<div id="specBanner">
+  <div class="title" id="specTitle">ELIMINATED</div>
+  <div class="sub" id="specSub">Spectating — Press Tab or Click to switch camera</div>
+</div>
+
+<div id="roundOverOverlay">
+  <div id="roundOverCard">
+    <div id="roTag">LAST PLAYER ALIVE</div>
+    <div id="roWinner">Vortex Wins!</div>
+    <div id="roStats"></div>
+    <div id="roNext">Next round starting soon...</div>
+  </div>
+</div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
-const tipEl=document.createElement('div'); tipEl.id='tip'; document.body.appendChild(tipEl);
-document.addEventListener('mouseover',e=>{
-  const t=e.target.closest&&e.target.closest('[data-tip]');
-  if(t){ tipEl.innerHTML=t.getAttribute('data-tip'); tipEl.style.display='block'; } else tipEl.style.display='none';
-});
-document.addEventListener('mousemove',e=>{
-  if(tipEl.style.display!=='block') return;
-  const w=tipEl.offsetWidth,h=tipEl.offsetHeight;
-  tipEl.style.left=Math.max(6,Math.min(e.clientX+14,innerWidth-w-8))+'px';
-  tipEl.style.top=(e.clientY-h-14<6?e.clientY+20:e.clientY-h-14)+'px';
-});
-// Cyber Emerald & High-Tech Swatches
-const COLORS=["#00ff88","#00e5ff","#ff3366","#ffd166","#b388ff","#ff8800"];
-const cEl=document.getElementById('colors');
-let chosenColor=COLORS[0], drawColor=COLORS[0], hasDrawn=false, uploadedSkinDataURL=null, photoLoading=false;
-const editor=document.getElementById('editor'), ectx=editor.getContext('2d');
-function fillEditor(col){ectx.fillStyle=col;ectx.fillRect(0,0,16,16);}
-fillEditor(chosenColor);
-COLORS.forEach((col,i)=>{
-  const s=document.createElement('div');
-  s.className='swatch'+(i===0?' sel':'');
-  s.style.background=col;
-  s.onclick=()=>{ chosenColor=col; drawColor=col;
-    [...cEl.children].forEach(c=>c.classList.remove('sel')); s.classList.add('sel');
-    if(!hasDrawn) fillEditor(col); };
-  cEl.appendChild(s);
-});
-document.getElementById('clearSkin').onclick=()=>{
-  fillEditor(drawColor); hasDrawn=false; uploadedSkinDataURL=null;
-  document.getElementById('photoSkin').value='';
-  document.getElementById('photoStatus').textContent='Using your painted blob skin.';
-};
-document.getElementById('photoSkin').addEventListener('change',event=>{
-  const file=event.target.files[0], status=document.getElementById('photoStatus');
-  if(!file) return;
-  if(!file.type.startsWith('image/')){
-    status.textContent='Please choose an image file.';
-    event.target.value='';
-    return;
-  }
-  photoLoading=true;
-  status.textContent='Preparing your blob picture…';
-  const reader=new FileReader();
-  reader.onload=()=>{
-    const image=new Image();
-    image.onload=()=>{
-      const skinCanvas=document.createElement('canvas');
-      skinCanvas.width=skinCanvas.height=192;
-      const skinContext=skinCanvas.getContext('2d');
-      const sourceSize=Math.min(image.naturalWidth,image.naturalHeight);
-      const sourceX=(image.naturalWidth-sourceSize)/2;
-      const sourceY=(image.naturalHeight-sourceSize)/2;
-      skinContext.drawImage(image,sourceX,sourceY,sourceSize,sourceSize,0,0,192,192);
-      uploadedSkinDataURL=skinCanvas.toDataURL('image/jpeg',0.84);
-      photoLoading=false;
-      status.textContent='Picture selected — it will be your blob skin.';
+(() => {
+  const NEON_COLORS = [
+    '#00ff88', '#00e5ff', '#ff3366', '#ffd166', '#b388ff', '#ff6b35',
+    '#ff4dff', '#4dff4d', '#38bdf8', '#fb7185', '#facc15', '#2dd4bf'
+  ];
+  const BOOST_COOLDOWN = 2.5;
+  const BOOST_DURATION = 0.65;
+  const PERSONAL_BEST_KEY = 'neontrail_best_sec';
+
+  // ── DOM Elements ───────────────────────────────────────────────────────────
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const startEl = document.getElementById('start');
+  const nameInput = document.getElementById('name');
+  const lobbyInput = document.getElementById('lobby');
+  const randomLobbyBtn = document.getElementById('randomLobby');
+  const colorsEl = document.getElementById('colors');
+  const playBtn = document.getElementById('play');
+
+  const hudEl = document.getElementById('hud');
+  const hudAliveEl = document.getElementById('hudAlive');
+  const hudRankEl = document.getElementById('hudRank');
+  const hudTimeEl = document.getElementById('hudTime');
+  const hudBestEl = document.getElementById('hudBest');
+
+  const boostHudEl = document.getElementById('boostHud');
+  const boostStateEl = document.getElementById('boostState');
+  const boostFillEl = document.getElementById('boostFill');
+
+  const lbEl = document.getElementById('lb');
+  const lbLobbyEl = document.getElementById('lbLobby');
+  const lbListEl = document.getElementById('lbList');
+  const muteBtn = document.getElementById('muteBtn');
+
+  const countdownOverlay = document.getElementById('countdownOverlay');
+  const countdownNum = document.getElementById('countdownNum');
+  const specBanner = document.getElementById('specBanner');
+  const specTitle = document.getElementById('specTitle');
+  const specSub = document.getElementById('specSub');
+
+  const roundOverOverlay = document.getElementById('roundOverOverlay');
+  const roTag = document.getElementById('roTag');
+  const roWinner = document.getElementById('roWinner');
+  const roStats = document.getElementById('roStats');
+  const roNext = document.getElementById('roNext');
+
+  // ── State ──────────────────────────────────────────────────────────────────
+  let selectedColor = NEON_COLORS[Math.floor(Math.random() * NEON_COLORS.length)];
+  let personalBest = parseFloat(localStorage.getItem(PERSONAL_BEST_KEY) || '0') || 0;
+  let muted = false;
+  let audioCtx = null;
+
+  let socket = null;
+  let joined = false;
+  let myId = null;
+  let arenaSize = 3400;
+  let trailRadius = 4.5;
+  let headRadius = 7;
+
+  let phase = 'countdown';
+  let phaseTimer = 3;
+  let roundTime = 0;
+  let players = []; // Array of player objects indexed by p.index
+  let particles = [];
+  let shockwaves = [];
+
+  // Camera & Input
+  let camX = 1700, camY = 1700;
+  let shakeTime = 0, shakeMag = 0;
+  let spectateIndex = 0;
+  let mouseX = window.innerWidth / 2;
+  let mouseY = window.innerHeight / 2;
+  let mouseActive = false;
+  let desiredAngle = 0;
+  let boostQueued = false;
+  let lastSentAngle = null;
+  let lastInputSentAt = 0;
+  const keys = new Set();
+
+  // ── Init Start UI ──────────────────────────────────────────────────────────
+  nameInput.value = localStorage.getItem('neontrail_name') || '';
+  lobbyInput.value = 'PUBLIC';
+
+  NEON_COLORS.forEach(col => {
+    const sw = document.createElement('div');
+    sw.className = 'swatch' + (col === selectedColor ? ' sel' : '');
+    sw.style.background = col;
+    sw.style.color = col;
+    sw.onclick = () => {
+      selectedColor = col;
+      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('sel'));
+      sw.classList.add('sel');
     };
-    image.onerror=()=>{ photoLoading=false; status.textContent='That image could not be loaded.'; };
-    image.src=reader.result;
+    colorsEl.appendChild(sw);
+  });
+
+  randomLobbyBtn.onclick = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    lobbyInput.value = code;
   };
-  reader.onerror=()=>{ photoLoading=false; status.textContent='That image could not be read.'; };
-  reader.readAsDataURL(file);
-});
-let drawing=false;
-function paintAt(clientX,clientY){
-  const rect=editor.getBoundingClientRect();
-  const cx=Math.floor((clientX-rect.left)/(rect.width/16));
-  const cy=Math.floor((clientY-rect.top)/(rect.height/16));
-  if(cx<0||cy<0||cx>15||cy>15)return;
-  ectx.fillStyle=drawColor; ectx.fillRect(cx,cy,1,1); hasDrawn=true;
-}
-editor.addEventListener('pointerdown',e=>{drawing=true;paintAt(e.clientX,e.clientY);});
-editor.addEventListener('pointermove',e=>{if(drawing)paintAt(e.clientX,e.clientY);});
-addEventListener('pointerup',()=>drawing=false);
 
-function randCode(){return Math.random().toString(36).slice(2,6).toUpperCase();}
-const lobbyInput=document.getElementById('lobby');
-lobbyInput.value=randCode();
-document.getElementById('randomLobby').onclick=()=>{lobbyInput.value=randCode();};
-
-// ── Constants & Caps ───────────────────────────────────────────────────────
-const WORLD=7200, OUTER_FOOD=700, CENTER_FOOD=120, CENTER_RADIUS=680;
-const FOV_BASE_RADIUS = 18.4; // radius at lv1/no-bulk for zoom calculation
-const BASE_SPEED=2.3, DASH_SPEED=10.5, DASH_DURATION=220, DASH_ENDLAG=280, DASH_COOLDOWN=1400, KNOCK=44;
-const HP_BASE=100, REGEN_DELAY=7000, REGEN_RATE=1.25;
-const VEL_FRICTION=0.91;   // ice-slide friction per frame
-const CENTER_DOT=7;         // hp/sec inside danger zone
-
-// Hard caps on stats for balanced gameplay
-const MAX_HP_CAP = 300;     // Prevents unkillable tanks
-const MAX_DAMAGE_CAP = 85;  // Prevents one-shot kills
-
-// ── RNG & Food ────────────────────────────────────────────────────────────
-function mulberry32(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-const rngA=mulberry32(42);
-let food=[];
-for(let i=0;i<OUTER_FOOD;i++){food.push({x:rngA()*WORLD,y:rngA()*WORLD,big:false,c:'hsl('+((i*63)%360)+',85%,62%)'});}
-const rngB=mulberry32(777), FCX=WORLD/2, FCY=WORLD/2;
-for(let i=0;i<CENTER_FOOD;i++){
-  const ang=rngB()*Math.PI*2, rad=Math.sqrt(rngB())*CENTER_RADIUS;
-  food.push({x:FCX+Math.cos(ang)*rad, y:FCY+Math.sin(ang)*rad, big:true, c:'#00ff88'});
-}
-const eaten=new Set();
-
-// Visual effects & floating combat text arrays (capped for buttery smooth 60fps)
-let visualFx=[];
-let floatingTexts=[];
-
-function spawnDamageText(x, y, dmg, isCrit){
-  if(floatingTexts.length>24) floatingTexts.shift();
-  floatingTexts.push({
-    x: x + (Math.random()-0.5)*16,
-    y: y,
-    text: '-' + dmg + (isCrit?' CRIT!':''),
-    color: isCrit?'#ffd166':'#ff3366',
-    size: isCrit?16:12.5,
-    alpha: 1,
-    vy: -1.7
-  });
-}
-
-function spawnHitSparks(x, y, dirX, dirY, col){
-  for(let i=0; i<8; i++){
-    if(visualFx.length>50) visualFx.shift();
-    const speed = 3 + Math.random()*5;
-    const angle = Math.atan2(dirY, dirX) + (Math.random()-0.5)*1.5;
-    visualFx.push({
-      type: 'spark',
-      x, y,
-      vx: Math.cos(angle)*speed,
-      vy: Math.sin(angle)*speed,
-      alpha: 1,
-      color: col || '#00ff88',
-      size: 2 + Math.random()*2.5
-    });
-  }
-}
-
-// ── Helpers ───────────────────────────────────────────────────────────────
-function levelFromXp(xp){
-  let lvl=1, needed=0, step=130;
-  while(xp>=needed+step){ needed+=step; lvl++; step+=45; }
-  return lvl;
-}
-function xpProgress(xp){
-  let needed=0, step=130;
-  while(xp>=needed+step){ needed+=step; step+=45; }
-  return (xp-needed)/step;
-}
-function radiusFromLevel(lv,bulk){return (16+lv*2.4)*(1+(bulk||0));}
-
-function freshStats(){
-  return {
-    speedMult:1, magnet:0, xpMult:1, bulk:0,
-    dashDmgMult:1, dashCdMult:1, dashDurMult:1,
-    regenMult:1, maxHpBonus:0,
-    lifesteal:0,
-    berserkStacks:0,
-    shockwaveLevel:0,
-    shockwaveCooldownUntil:0, // internal 4s cooldown
-    shockwaveCooldownMs:4000,
-    shieldMaxCharges:0,       // Stacks up to 3
-    shieldCharges:0,
-    shieldCooldownMs:32000,
-    shieldRechargeAt:0,
-    minionCount:0,           // up to 4 minions
-    minionList:null,
-    adrenalineUntil:0,
-    adrenalineLevel:0,
-    executioner:0,            // bonus dmg vs low HP
-    frostAura:false,          // slows nearby foes
-    upgradeCounts:{},
-    dmgReduction:0, killHeal:0, killRush:false,
-    shieldBlast:false, knockMult:1, knockResist:1,
-    minionDmgBonus:0, minionHpBonus:0, minionBoost:1, orbitBase:0,
+  muteBtn.onclick = () => {
+    muted = !muted;
+    muteBtn.textContent = muted ? 'SFX OFF' : 'SFX ON';
   };
-}
 
-// ── Upgrade build tree ───────────────────────────────────────────────────────
-const UPGRADE_POOL=[
-  // DAMAGE
-  {tier:1,id:'power',path:'Damage',name:'Damage Up',desc:'+35% dash damage',icon:'💥',maxStack:3,apply:m=>m.dashDmgMult+=0.35},
-  {tier:2,id:'execute',path:'Damage',requires:['power'],minLevel:3,name:'Execute',desc:'+45% damage vs foes under 50% HP',icon:'🪓',maxStack:2,apply:m=>m.executioner+=0.45},
-  {tier:3,id:'berserk',path:'Damage',requires:['execute'],minLevel:6,name:'Berserk',desc:'Below 40% HP: +30% speed & damage',icon:'😡',maxStack:2,apply:m=>m.berserkStacks+=1},
-  {tier:4,id:'reaper',path:'Damage',requires:['berserk'],minLevel:10,name:'Reaper',desc:'+45% dash damage and +35% execute damage',icon:'☠️',maxStack:1,apply:m=>{m.dashDmgMult+=0.45;m.executioner+=0.35;}},
-  // SPEED
-  {tier:1,id:'swift',path:'Speed',name:'Speed Up',desc:'+15% movement speed',icon:'⚡',maxStack:3,apply:m=>m.speedMult*=1.15},
-  {tier:2,id:'afterburn',path:'Speed',requires:['swift'],minLevel:3,name:'Dash Distance',desc:'Dash goes farther (diminishing)',icon:'🚀',maxStack:4,apply:m=>{
-      const cur=me.upgradeCounts['afterburn']||0;
-      m.dashDurMult+=cur===0?0.35:cur===1?0.26:cur===2?0.12:0.06;}},
-  {tier:2,id:'adrenaline',path:'Speed',requires:['swift'],minLevel:3,name:'Adrenaline',desc:'+30% speed for 2s after taking a hit',icon:'💉',maxStack:1,apply:m=>m.adrenalineLevel=1},
-  {tier:3,id:'fury',path:'Speed',requiresAny:['afterburn','adrenaline'],minLevel:6,name:'Dash Cooldown',desc:'-22% dash cooldown',icon:'🔥',maxStack:3,apply:m=>m.dashCdMult=Math.max(0.25,m.dashCdMult*0.78)},
-  {tier:4,id:'shockwave',path:'Speed',requires:['fury'],minLevel:10,name:'Shockwave',desc:'Dash sends out a damaging knockback blast (4s cooldown)',icon:'💫',maxStack:1,apply:m=>m.shockwaveLevel=1},
-  // TANK
-  {tier:1,id:'bulk',path:'Tank',name:'Bigger Body',desc:'+10% size and weight',icon:'💪',maxStack:3,apply:m=>m.bulk+=0.10},
-  {tier:2,id:'vitality',path:'Tank',requires:['bulk'],minLevel:3,name:'Max HP',desc:'+40 max HP (cap 300)',icon:'❤️',maxStack:3,apply:m=>{m.maxHpBonus+=40;m.hp=Math.min(m.hp+40,Math.min(MAX_HP_CAP,HP_BASE+m.maxHpBonus));}},
-  {tier:2,id:'armor',path:'Tank',requires:['bulk'],minLevel:3,name:'Armor',desc:'Take 10% less damage',icon:'🔰',maxStack:2,apply:m=>m.dmgReduction=Math.min(0.5,m.dmgReduction+0.10)},
-  {tier:3,id:'shield',path:'Tank',requires:['vitality'],minLevel:6,name:'Shield',desc:'+1 shield charge (blocks 40 damage, max 3)',icon:'🛡️',maxStack:3,apply:m=>{
-      m.shieldMaxCharges=Math.min(3,m.shieldMaxCharges+1);m.shieldCharges=m.shieldMaxCharges;
-      m.shieldCooldownMs=Math.max(16000,32000-(m.shieldMaxCharges-1)*6000);m.shieldRechargeAt=0;}},
-  {tier:4,id:'fortress',path:'Tank',requires:['shield'],minLevel:10,name:'Fortress',desc:'+80 max HP and +50% regen',icon:'🏰',maxStack:1,apply:m=>{m.maxHpBonus+=80;m.hp=Math.min(m.hp+80,Math.min(MAX_HP_CAP,HP_BASE+m.maxHpBonus));m.regenMult+=0.5;}},
-  // GROWTH
-  {tier:1,id:'magnet',path:'Growth',name:'Magnet',desc:'+60 pellet pull range',icon:'🧲',maxStack:3,apply:m=>m.magnet+=60},
-  {tier:2,id:'feast',path:'Growth',requires:['magnet'],minLevel:3,name:'XP Boost',desc:'+30% XP from pellets and kills',icon:'🍒',maxStack:3,apply:m=>m.xpMult+=0.30},
-  {tier:3,id:'snack',path:'Growth',requires:['feast'],minLevel:6,name:'Efficient Harvest',desc:'+20% XP from pellets and kills',icon:'🍏',maxStack:3,apply:m=>m.xpMult+=0.20},
-  {tier:4,id:'glutton',path:'Growth',requires:['snack'],minLevel:10,name:'Glutton',desc:'+50% XP and +100 magnet range',icon:'🍽️',maxStack:1,apply:m=>{m.xpMult+=0.5;m.magnet+=100;}},
-  // MINIONS
-  {tier:2,id:'minions',path:'Minions',minLevel:3,name:'Minion',desc:'+1 minion (30 HP, small damage, max 3)',icon:'🫧',maxStack:3,apply:m=>{m.minionCount=Math.min(4,m.minionCount+1);m.minionList=null;}},
-  {tier:3,id:'minionDmg',path:'Minions',requires:['minions'],minLevel:6,name:'Minion Damage',desc:'Minions deal +4 damage',icon:'🗡️',maxStack:2,apply:m=>m.minionDmgBonus+=4},
-  {tier:3,id:'minionHp',path:'Minions',requires:['minions'],minLevel:6,name:'Tough Minions',desc:'Minions get +20 HP and respawn 4s faster',icon:'🧱',maxStack:2,apply:m=>{m.minionHpBonus+=20;m.minionList=null;}},
-  {tier:4,id:'swarm',path:'Minions',requires:['minionDmg'],minLevel:10,name:'Minion Army',desc:'+1 extra minion (4 total) and minions deal 50% more',icon:'👑',maxStack:1,apply:m=>{m.minionCount=Math.min(4,m.minionCount+1);m.minionBoost=1.5;m.minionList=null;}},
-  // VAMPIRE
-  {tier:1,id:'lifesteal',path:'Vampire',name:'Lifesteal',desc:'Heal 8% of dash damage dealt',icon:'🩸',maxStack:3,apply:m=>m.lifesteal+=0.08},
-  {tier:2,id:'regen',path:'Vampire',requires:['lifesteal'],minLevel:3,name:'Regen',desc:'+60% HP regeneration',icon:'💚',maxStack:2,apply:m=>m.regenMult+=0.6},
-  {tier:3,id:'bloodthirst',path:'Vampire',requires:['regen'],minLevel:6,name:'Kill Heal',desc:'Heal 20% max HP on every kill',icon:'🍷',maxStack:2,apply:m=>m.killHeal+=0.20},
-  {tier:4,id:'vampire',path:'Vampire',requires:['bloodthirst'],minLevel:10,name:'Vampire',desc:'+15% lifesteal and +20% kill heal',icon:'🧛',maxStack:1,apply:m=>{m.lifesteal+=0.15;m.killHeal+=0.20;}},
-  // COMBOS (need upgrades from two different paths)
-  {tier:3,id:'shieldBlast',path:'Combo',requires:['shield','power'],minLevel:5,name:'Shield Blast',desc:'When your shield blocks a hit, attacker takes 20 damage and gets knocked back',icon:'💢',maxStack:1,apply:m=>m.shieldBlast=true},
-  {tier:3,id:'juggernaut',path:'Combo',requires:['bulk','power'],minLevel:5,name:'Juggernaut',desc:'+50% dash knockback, take 40% less knockback',icon:'🦏',maxStack:1,apply:m=>{m.knockMult=1.5;m.knockResist=0.6;}},
-  {tier:3,id:'killRush',path:'Combo',requires:['execute','swift'],minLevel:5,name:'Kill Rush',desc:'Kills reset your dash and give +30% speed for 3s',icon:'🏁',maxStack:1,apply:m=>m.killRush=true},
-];
+  function formatTime(sec) {
+    const s = Math.max(0, sec);
+    const m = Math.floor(s / 60);
+    const rem = (s % 60).toFixed(1).padStart(4, '0');
+    return `${String(m).padStart(2, '0')}:${rem}`;
+  }
 
-// ── Availability helpers + build tracker UI ──
-const BUILD_PATHS=['Damage','Speed','Tank','Growth','Minions','Vampire','Combo'];
-let lastBuildSig='';
-const UPGRADE_BY_ID=Object.fromEntries(UPGRADE_POOL.map(u=>[u.id,u]));
-// A path upgrade unlocks when the one before it is MAXED. Combos need rank 2 (or max) of both parents.
-function needRank(u,id){const pre=UPGRADE_BY_ID[id];return u.path==='Combo'?Math.min(2,pre.maxStack):pre.maxStack;}
-function reqMet(u){
-  const ok=id=>(me.upgradeCounts[id]||0)>=needRank(u,id);
-  return (!u.requires||u.requires.every(ok))&&(!u.requiresAny||u.requiresAny.some(ok));
-}
-function reqText(u){
-  const f=id=>{const n=needRank(u,id);return `${u.path==='Combo'?'Rank '+n+' ':'Max '}${upName(id)} (${me.upgradeCounts[id]||0}/${n})`;};
-  return u.requires?u.requires.map(f).join(' + '):u.requiresAny.map(f).join(' or ');
-}
-function isAvailable(u){
-  return (!u.minLevel||me.level>=u.minLevel)&&reqMet(u)&&(!u.maxStack||(me.upgradeCounts[u.id]||0)<u.maxStack);
-}
-function upName(id){const x=UPGRADE_POOL.find(n=>n.id===id);return x?x.name:id;}
-function upTipHtml(u,cnt,mine){
-  let h=`<b>${u.icon} ${u.name}</b>${u.maxStack>1?` <span class='tr'>${cnt}/${u.maxStack}</span>`:''}<br>${u.desc}`;
-  if(mine&&cnt===0&&!reqMet(u)) h+=`<br><span class='tneed'>Unlock: ${reqText(u)}</span>`;
-  if(mine&&cnt===0&&u.minLevel&&me.level<u.minLevel) h+=`<br><span class='tneed'>Unlocks at level ${u.minLevel}</span>`;
-  return h;
-}
-function iconsHtml(counts){
-  return UPGRADE_POOL.filter(u=>counts&&counts[u.id]>0).map(u=>`<span class='bic' data-tip="${upTipHtml(u,counts[u.id],false)}">${u.icon}${counts[u.id]>1?'<i>'+counts[u.id]+'</i>':''}</span>`).join('');
-}
-const STAT_BARS=[['Size','#ffd166'],['Max HP','#ff3366'],['Damage','#ff5d7d'],['Speed','#00e5ff'],['Dash CD','#b388ff'],['Dash range','#8f7bff'],['Lifesteal','#ff6b9a'],['Regen','#00ff88'],['Armor','#c9d1d9'],['Kill heal','#ff8ca8'],['Magnet','#8bd5ff'],['XP boost','#7dffb8'],['Minions','#b388ff'],['Shield','#00e5ff'],['Shockwave','#00ff88']];
-function setStatBars(vals){
-  const box=document.getElementById('statBars');
-  if(!box.children.length) box.innerHTML=STAT_BARS.map(b=>`<div class="sbar"><span class="sl">${b[0]}</span><div class="st"><div class="sf" style="background:${b[1]}"></div></div><span class="sv"></span></div>`).join('');
-  vals.forEach((v,i)=>{const row=box.children[i]; row.classList.toggle('full',v[0]>=0.999); row.querySelector('.sf').style.width=(Math.max(0,Math.min(1,v[0]))*100)+'%'; row.querySelector('.sv').textContent=v[1];});
-}
-function renderBuild(){
-  const body=document.getElementById('buildBody'); if(!body||!me) return;
-  let html='';
-  BUILD_PATHS.forEach(path=>{
-    const nodes=UPGRADE_POOL.filter(u=>u.path===path);
-    html+=`<div class="brow"><span class="blbl">${path}</span>`;
-    nodes.forEach((u,i)=>{
-      const cnt=me.upgradeCounts[u.id]||0;
-      let st=''; if(cnt>=u.maxStack) st='owned maxed'; else if(cnt>0) st='owned'; else if(reqMet(u)) st=(!u.minLevel||me.level>=u.minLevel)?'avail':'soon';
-      html+=`${i&&path!=='Combo'?'<span class="arr">›</span>':''}<span class="chip ${st}" data-tip="${upTipHtml(u,cnt,true)}">${u.icon}${cnt>0&&u.maxStack>1?'<i>'+cnt+'/'+u.maxStack+'</i>':''}</span>`;
-    });
-    html+='</div>';
-  });
-  const nxt=UPGRADE_POOL.filter(isAvailable).map(u=>u.name);
-  html+=`<div id="buildNext"><b>Max an upgrade to unlock the next one ›</b><br><b>Can pick:</b> ${nxt.slice(0,6).join(', ')}${nxt.length>6?' +'+(nxt.length-6)+' more':''}</div>`;
-  body.innerHTML=html;
-}
-
-const UPGRADE_STATS={
-  power:[['Damage',35,100,'+35%']], execute:[['Finish',45,100,'+45%']], berserk:[['Risk power',30,100,'+30%']], reaper:[['Damage',45,100,'+45%']],
-  swift:[['Speed',15,100,'+15%']], afterburn:[['Dash range',35,100,'+35%']], adrenaline:[['Speed',30,100,'+30%']], fury:[['Cooldown',22,100,'-22%']], shockwave:[['Impact',100,100,'Unlocked']],
-  bulk:[['Size',10,100,'+10%']], vitality:[['Max health',40,100,'+40']], armor:[['Damage block',10,100,'10%']], shield:[['Shield',33,100,'+1 charge']], fortress:[['Max health',80,100,'+80']],
-  magnet:[['Pickup range',60,180,'+60']], feast:[['XP gain',30,100,'+30%']], snack:[['XP gain',20,100,'+20%']], glutton:[['XP gain',50,100,'+50%']],
-  minions:[['Minions',25,100,'+1']], minionDmg:[['Damage',25,100,'+4']], minionHp:[['Minion HP',20,100,'+20']], swarm:[['Minions',100,100,'4 total']],
-  lifesteal:[['Lifesteal',8,100,'+8%']], regen:[['Regen',60,100,'+60%']], bloodthirst:[['Kill heal',20,100,'+20%']], vampire:[['Lifesteal',15,100,'+15%']],
-  shieldBlast:[['Blast',100,100,'Unlocked']], juggernaut:[['Knockback',50,100,'+50%']], killRush:[['Rush',100,100,'Unlocked']],
-};
-
-let pendingUpgrades=0, upgradeOpen=false;
-
-function pickUpgrades(count=3){
-  const lv=me.level;
-  const pool=UPGRADE_POOL.filter(isAvailable);
-  function w(u){ return u.tier===1 ? 1.6 : (u.path==='Combo' ? 1.5 : 1); }
-  const weighted=pool.map(u=>({u,w:w(u)}));
-  const picks=[];
-  while(picks.length<count && weighted.length>0){
-    let total=weighted.reduce((s,x)=>s+x.w,0), r=Math.random()*total;
-    for(let i=0;i<weighted.length;i++){
-      r-=weighted[i].w;
-      if(r<=0){ picks.push(weighted[i].u); weighted.splice(i,1); break; }
+  // ── Synth Web Audio SFX ────────────────────────────────────────────────────
+  function ensureAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
     }
   }
-  return picks;
-}
 
-let currentUpgradePicks=[];
-function selectUpgradeByIndex(index){
-  if(!upgradeOpen||!currentUpgradePicks||!currentUpgradePicks[index]) return;
-  const u=currentUpgradePicks[index];
-  const curRank=(me.upgradeCounts&&me.upgradeCounts[u.id])||0;
-  u.apply(me);
-  me.upgradeCounts[u.id]=curRank+1;
-  pendingUpgrades--;
-  document.getElementById('upgradeOverlay').style.display='none';
-  upgradeOpen=false;
-  currentUpgradePicks=[];
-  if(pendingUpgrades>0) showUpgradePicker();
-}
-
-function showUpgradePicker(){
-  upgradeOpen=true;
-  currentUpgradePicks=pickUpgrades(3);
-  const wrap=document.getElementById('upgradeCards'); wrap.innerHTML='';
-  const TIER_LABEL=['','I','II','III','ULT'];
-  currentUpgradePicks.forEach((u,i)=>{
-    const d=document.createElement('div'); d.className='upcard t'+u.tier;
-    const curRank=(me.upgradeCounts&&me.upgradeCounts[u.id])||0;
-    const rankBadge=curRank>0?`<span class="stack-badge">Rank ${curRank+1}</span>`:'';
-    const statPreview=(UPGRADE_STATS[u.id]||[]).map(([label,value,max,text])=>
-      `<div class="upgrade-stat"><span>${label}</span><span class="upgrade-stat-bar"><i style="width:${Math.min(100,value/max*100)}%"></i></span><span class="upgrade-stat-value">${text}</span></div>`).join('');
-    d.innerHTML=`<div class="ic">${u.icon}</div><div class="txt">
-      <div class="nm"><span><span class="key-badge">${i+1}</span>${u.name} ${rankBadge}</span><span class="tier-badge">${u.path==='Combo'?'COMBO':'T'+TIER_LABEL[u.tier]}</span></div>
-      <div class="ds">${u.desc}</div><div class="tree-preview">${u.path}${(()=>{const nx=UPGRADE_POOL.filter(n=>(n.requires||[]).includes(u.id)||(n.requiresAny||[]).includes(u.id)).map(n=>n.name);return nx.length?' → max it to unlock: '+nx.join(', '):' (final upgrade)';})()}<div class="upgrade-stats">${statPreview}</div></div></div>`;
-    d.onclick=()=>selectUpgradeByIndex(i);
-    wrap.appendChild(d);
-  });
-  document.getElementById('upgradeOverlay').style.display='flex';
-}
-
-function checkUpgradeSteps(){
-  while(me.level-me.lastUpgradeLevel>=me.upgradeStep){
-    pendingUpgrades++;
-    me.lastUpgradeLevel+=me.upgradeStep;
-    if(me.lastUpgradeLevel>=5) me.upgradeStep+=1;
+  function playTone(freq, dur, type = 'sine', vol = 0.08, slideTo = null) {
+    if (muted || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + dur);
   }
-  if(pendingUpgrades>0 && !upgradeOpen) showUpgradePicker();
-}
 
-// ── Kill Announcements ────────────────────────────────────────────────────
-let killTimer=null;
-function showKillBanner(victimName, xpAwarded){
-  const el=document.getElementById('killBanner');
-  el.textContent=`☠️ KILLED ${victimName.toUpperCase()}! +${xpAwarded} XP`;
-  el.style.display='block';
-  if(killTimer) clearTimeout(killTimer);
-  killTimer=setTimeout(()=>{ el.style.display='none'; }, 2800);
-}
-
-// ── Audio System (Supports /eat.wav with Web Audio synth fallback) ──────────
-let audioCtx = null;
-let eatAudioBuffer = null;
-
-function initAudio(){
-  if(!audioCtx){
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if(AudioContextClass) audioCtx = new AudioContextClass();
+  // ── Resize ─────────────────────────────────────────────────────────────────
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  if(audioCtx && audioCtx.state === 'suspended'){
-    audioCtx.resume();
-  }
-  if(audioCtx && !eatAudioBuffer){
-    fetch('/eat.wav')
-      .then(res => {
-        if(!res.ok) throw new Error('eat.wav not found');
-        return res.arrayBuffer();
-      })
-      .then(buf => audioCtx.decodeAudioData(buf))
-      .then(decoded => { eatAudioBuffer = decoded; })
-      .catch(() => { /* Fallback to synthesizer */ });
-  }
-}
-['click','keydown','touchstart'].forEach(ev => window.addEventListener(ev, initAudio, { once: true }));
+  window.addEventListener('resize', resize);
+  resize();
 
-let lastEatSoundAt = 0;
-function playEatSound(isBig = false){
-  initAudio();
-  if(!audioCtx) return;
-  const now = audioCtx.currentTime;
-  if(now - lastEatSoundAt < 0.035) return;
-  lastEatSoundAt = now;
-
-  if(eatAudioBuffer){
-    try {
-      const src = audioCtx.createBufferSource();
-      src.buffer = eatAudioBuffer;
-      src.playbackRate.value = isBig ? 0.82 : (0.94 + Math.random() * 0.14);
-      const gain = audioCtx.createGain();
-      gain.gain.value = isBig ? 0.45 : 0.3;
-      src.connect(gain);
-      gain.connect(audioCtx.destination);
-      src.start(0);
-    } catch(e){}
-  } else {
-    try {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      const baseFreq = isBig ? 280 : (460 + Math.random() * 80);
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(baseFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.6, now + 0.05);
-      gain.gain.setValueAtTime(0.09, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.055);
-    } catch(e){}
-  }
-}
-
-// ── Canvas & State ────────────────────────────────────────────────────────
-const canvas=document.getElementById('c'), ctx=canvas.getContext('2d');
-function resize(){canvas.width=innerWidth;canvas.height=innerHeight;}
-addEventListener('resize',resize);resize();
-
-let me=null, peers={}, peerSkins={}, bots={}, net=null, pointer={x:innerWidth/2,y:innerHeight/2}, alive=false, pointerDashHeld=false;
-let manualPaused=false, ownSkin=null, skinDataURL=null;
-
-function randSpawn(){return {x:100+Math.random()*(WORLD-200), y:100+Math.random()*(WORLD-200)};}
-
-document.getElementById('play').onclick=()=>{
-  initAudio();
-  if(photoLoading){
-    document.getElementById('photoStatus').textContent='Your picture is still being prepared.';
-    return;
-  }
-  const nm=(document.getElementById('name').value||'Player').trim().slice(0,14);
-  const code=(lobbyInput.value||'ABCD').trim().toUpperCase().slice(0,6);
-  const sp=randSpawn();
-  me={x:sp.x,y:sp.y,xp:0,level:1,lastUpgradeLevel:0,upgradeStep:1,
-      hp:HP_BASE,lastDamage:0,
-      dashCooldownUntil:0,dashUntil:0,dashEndlagUntil:0,dashDX:0,dashDY:0,
-      kx:0,ky:0,
-      hitSet:new Set(),
-      name:nm,color:chosenColor,...freshStats()};
-  skinDataURL=uploadedSkinDataURL||editor.toDataURL('image/png');
-  ownSkin=new Image(); ownSkin.src=skinDataURL;
-  document.getElementById('start').style.display='none';
-  document.getElementById('hud').style.display='block';
-  document.getElementById('board').style.display='block';
-  document.getElementById('rightCol').style.display='flex';
-  document.getElementById('pauseBtn').style.display='block';
-  document.getElementById('lobbyTag').style.display='block';
-  document.getElementById('lobbyTagText').textContent=code+' (connecting…)';
-  alive=true;
-  requestAnimationFrame(loop);
-  setupNet(code);
-};
-
-function updateLobbyTag(code){
-  const n=Object.keys(peers).length;
-  document.getElementById('lobbyTagText').textContent=code+' ('+(n===0?'live — waiting for players':n+' other player'+(n>1?'s':'')+' online')+')';
-}
-
-// ── Networking ────────────────────────────────────────────────────────────
-function setupNet(code){
-  const socket=io();
-  net={
-    sendState:d=>socket.emit('state',d),
-    sendFood:d=>socket.emit('food',d),
-    sendSkin:d=>socket.emit('skin',d),
-    sendHit:(d,target)=>socket.emit('hit',{...d,target}),
-    sendKilled:(d,target)=>socket.emit('killed',{...d,target}),
-    sendFx:d=>socket.emit('fx',d),
-  };
-  socket.on('connect',()=>{ socket.emit('join',code); updateLobbyTag(code); });
-  socket.on('connect_error',()=>{ document.getElementById('lobbyTagText').textContent=code+' (connecting…)'; });
-  socket.on('disconnect',()=>{ document.getElementById('lobbyTagText').textContent=code+' (reconnecting…)'; });
-
-  socket.on('fx',data=>{
-    visualFx.push(data);
-  });
-
-  socket.on('state',data=>{
-    const prev=peers[data.id];
-    let rx=data.x, ry=data.y;
-    if(prev && Math.hypot(data.x-prev.rx,data.y-prev.ry)<260){ rx=prev.rx; ry=prev.ry; }
-    peers[data.id]={
-      ...data,
-      rx, ry,
-      vkx:prev?prev.vkx||0:0,
-      vky:prev?prev.vky||0:0,
-      shield:data.shield||0,
-      minions:data.minions||0,
-      upgrades:data.upgrades||{},
-      frost:data.frost||0,
-      berserk:data.berserk||0
-    };
-    updateLobbyTag(code);
-  });
-
-  socket.on('food',data=>{ if(data.respawn){ if(data.x!=null){food[data.i].x=data.x;food[data.i].y=data.y;} eaten.delete(data.i); } else { eaten.add(data.i); } });
-  socket.on('skin',data=>{ const img=new Image(); img.src=data.img; peerSkins[data.id]={img}; });
-  socket.on('peerLeave',data=>{ delete peers[data.id]; delete peerSkins[data.id]; updateLobbyTag(code); });
-  socket.on('bots',list=>{
-    const nb={};
-    list.forEach(b=>{
-      const prev=bots[b.id];
-      let rx=b.x, ry=b.y;
-      if(prev && Math.hypot(b.x-prev.rx,b.y-prev.ry)<260){ rx=prev.rx; ry=prev.ry; }
-      nb[b.id]={...b,rx,ry,vkx:prev?prev.vkx||0:0,vky:prev?prev.vky||0:0};
-    });
-    bots=nb;
-  });
-
-  socket.on('hit',data=>{
-    if(!alive)return;
-
-    // Minion Body-Blocking
-    if(me.minionCount>0 && me.minionList){
-      const aliveMinions=me.minionList.filter(o=>o.hp>0 && performance.now()>=o.respawnAt);
-      if(aliveMinions.length>0){
-        let hitAngle=Math.atan2(-(data.ky||0), -(data.kx||0));
-        let bestMinion=null, bestDiff=Infinity;
-        aliveMinions.forEach(o=>{
-          let diff=Math.abs(Math.atan2(o.y-me.y, o.x-me.x) - hitAngle);
-          if(diff>Math.PI) diff=2*Math.PI-diff;
-          if(diff<bestDiff){ bestDiff=diff; bestMinion=o; }
-        });
-        if(bestMinion && bestDiff<1.0){
-          const soaked=Math.min(bestMinion.hp,data.dmg);
-          bestMinion.hp-=soaked; data.dmg-=soaked;
-          spawnHitSparks(bestMinion.x, bestMinion.y, -(data.kx||0), -(data.ky||0), '#ff3366');
-          spawnDamageText(bestMinion.x, bestMinion.y-10, Math.round(data.dmg), false);
-          const mHitFx={type:'minionHit',x:bestMinion.x,y:bestMinion.y,r:14,alpha:1};
-          visualFx.push(mHitFx); net&&net.sendFx(mHitFx);
-          if(bestMinion.hp<=0){
-            bestMinion.hp=0;
-            bestMinion.respawnAt=performance.now()+Math.max(8000,20000-me.minionHpBonus*200);
-            const mPopFx={type:'minionPop',x:bestMinion.x,y:bestMinion.y,color:me.color};
-            visualFx.push(mPopFx); net&&net.sendFx(mPopFx);
-          }
-          if(data.dmg<=0) return;
-        }
-      }
-    }
-
-    // Shield (Absorbs up to 40 dmg, 1 charge consumed)
-    if(me.shieldCharges>0){
-      me.shieldCharges--;
-      if(me.shieldRechargeAt<=performance.now()) me.shieldRechargeAt=performance.now()+me.shieldCooldownMs;
-      const shBreakFx={type:'shieldBreak',x:me.x,y:me.y,r:radiusFromLevel(me.level,me.bulk)+10,alpha:1};
-      visualFx.push(shBreakFx); net&&net.sendFx(shBreakFx);
-      const absorbed=Math.min(40, data.dmg);
-      data.dmg-=absorbed;
-      if(me.shieldBlast && data.from) net.sendHit({dmg:20,byName:me.name+' (shield blast)',kx:-(data.kx||0)*1.2,ky:-(data.ky||0)*1.2},data.from);
-      if(data.dmg<=0) return;
-    }
-
-    if(me.adrenalineLevel>0){
-      me.adrenalineUntil=performance.now()+2000;
-    }
-
-    data.dmg*=1-(me.dmgReduction||0);
-    // Spawn damage number on local player
-    spawnDamageText(me.x, me.y-radiusFromLevel(me.level,me.bulk)-10, Math.round(data.dmg), false);
-    spawnHitSparks(me.x, me.y, -(data.kx||0), -(data.ky||0), '#ff3366');
-
-    me.hp=Math.max(0,me.hp-data.dmg);
-    me.lastDamage=performance.now();
-    me.kx+=(data.kx||0)*0.8*me.knockResist;
-    me.ky+=(data.ky||0)*0.8*me.knockResist;
-
-    if(me.hp<=0){
-      alive=false;
-      const retainedXp=Math.floor(me.xp*0.40);
-      const retainedLvl=levelFromXp(retainedXp);
-      document.getElementById('finalLvl').textContent=me.level;
-      document.getElementById('retainedXpText').textContent=retainedXp;
-      document.getElementById('retainedLvlText').textContent=retainedLvl;
-      document.getElementById('deathMsg').textContent=(data.byName||'Someone')+' killed you!';
-      document.getElementById('respawn').style.display='flex';
-
-      const killBounty = Math.max(140, Math.round(me.xp * 0.45 + me.level * 75));
-      net.sendKilled({victimXp:me.xp, victimName:me.name, victimLevel:me.level, xpBounty:killBounty}, data.from);
-    }
-  });
-
-  // Scaled XP Reward on Kills
-  socket.on('killed',data=>{
-    const victimXp=data.victimXp || (data.xpBounty||80);
-    const victimLvl=data.victimLevel || 1;
-    const myLvl=me.level;
-
-    let bounty=0;
-    if(victimXp>=600 || victimLvl>=myLvl){
-      const levelDiff=Math.max(0, victimLvl-myLvl);
-      bounty=Math.round(victimXp*0.42 + 120 + levelDiff*110);
-    } else if(victimLvl<myLvl-2){
-      bounty=Math.max(15, Math.round(victimXp*0.12 + 15));
-    } else {
-      bounty=Math.max(60, Math.round(victimXp*0.30 + 50));
-    }
-
-    const finalGain=Math.round(bounty*(me.xpMult||1));
-    me.xp+=finalGain;
-    me.level=levelFromXp(me.xp);
-    const hpCap=Math.min(MAX_HP_CAP,HP_BASE+me.maxHpBonus);
-    if(me.killHeal) me.hp=Math.min(hpCap,me.hp+hpCap*me.killHeal);
-    if(me.killRush){ me.dashCooldownUntil=0; me.adrenalineUntil=performance.now()+3000; }
-    showKillBanner(data.victimName||'an enemy',finalGain);
-    checkUpgradeSteps();
-  });
-
-  setInterval(()=>{ if(alive&&skinDataURL) net.sendSkin({img:skinDataURL}); },4000);
-}
-
-// ── Input ─────────────────────────────────────────────────────────────────
-function ptrToWorld(){ return {dx:pointer.x-canvas.width/2, dy:pointer.y-canvas.height/2}; }
-canvas.addEventListener('pointermove',e=>{pointer.x=e.clientX;pointer.y=e.clientY;});
-canvas.addEventListener('pointerdown',e=>{
-  if(e.button!==0)return;
-  pointer.x=e.clientX;pointer.y=e.clientY;
-  pointerDashHeld=true;
-  tryDash();
-});
-addEventListener('pointerup',e=>{if(e.button===0)pointerDashHeld=false;});
-canvas.addEventListener('pointercancel',()=>{pointerDashHeld=false;});
-addEventListener('blur',()=>{pointerDashHeld=false;});
-
-function tryDash(){
-  if(!alive||!me||manualPaused)return;
-  const now=performance.now();
-  if(now<me.dashCooldownUntil)return;
-  const {dx,dy}=ptrToWorld(); const d=Math.hypot(dx,dy)||1;
-  me.dashDX=dx/d; me.dashDY=dy/d;
-  const dur=DASH_DURATION*(me.dashDurMult||1);
-  me.dashUntil=now+dur;
-  me.dashEndlagUntil=now+dur+DASH_ENDLAG;
-  me.dashCooldownUntil=now+DASH_COOLDOWN*me.dashCdMult;
-  const launchSpeed=14*(1+(me.dashDurMult-1)*0.35);
-  me.kx=me.dashDX*launchSpeed; me.ky=me.dashDY*launchSpeed;
-  me.hitSet=new Set();
-
-  // Balanced Shockwave with 4s internal CD
-  if(me.shockwaveLevel>0 && now>=me.shockwaveCooldownUntil){
-    me.shockwaveCooldownUntil=now+4000;
-    const r=radiusFromLevel(me.level,me.bulk);
-    const blastRadius=r+85+me.shockwaveLevel*35;
-    const waveDmg=(7+me.level*0.75)*me.shockwaveLevel*me.dashDmgMult;
-    const waveKnock=65+me.shockwaveLevel*20;
-
-    const swFx={type:'shockwave',x:me.x,y:me.y,r:r,maxR:blastRadius,alpha:1,color:'#00ff88'};
-    visualFx.push(swFx);
-    net&&net.sendFx(swFx);
-
-    for(const id in peers){
-      const p=peers[id]; if(!p)continue;
-      const pd=Math.hypot(p.rx-me.x,p.ry-me.y);
-      if(pd<blastRadius){
-        const ex=(p.rx-me.x)/(pd||1), ey=(p.ry-me.y)/(pd||1);
-        spawnDamageText(p.rx, p.ry-20, Math.round(waveDmg), false);
-        spawnHitSparks(p.rx, p.ry, ex, ey, '#00ff88');
-        net&&net.sendHit({dmg:waveDmg,byName:me.name+' (shockwave)',kx:ex*waveKnock,ky:ey*waveKnock},id);
-        if(peers[id]){peers[id].vkx=(peers[id].vkx||0)+ex*waveKnock*0.8;peers[id].vky=(peers[id].vky||0)+ey*waveKnock*0.8;}
-      }
-    }
-    for(const id in bots){
-      const b=bots[id]; if(!b||b.down)continue;
-      const bd=Math.hypot(b.rx-me.x,b.ry-me.y);
-      if(bd<blastRadius){
-        const ex=(b.rx-me.x)/(bd||1), ey=(b.ry-me.y)/(bd||1);
-        spawnDamageText(b.rx, b.ry-20, Math.round(waveDmg), false);
-        spawnHitSparks(b.rx, b.ry, ex, ey, '#00ff88');
-        net&&net.sendHit({dmg:waveDmg,byName:me.name+' (shockwave)',kx:ex*waveKnock,ky:ey*waveKnock},id);
-        if(bots[id]){bots[id].vkx=(bots[id].vkx||0)+ex*waveKnock*0.5;bots[id].vky=(bots[id].vky||0)+ey*waveKnock*0.5;}
-      }
-    }
-  }
-}
-
-// ── Respawn ───────────────────────────────────────────────────────────────
-document.getElementById('respawnBtn').onclick=()=>{
-  const sp=randSpawn();
-  const retainedXp=Math.floor(me.xp*0.40);
-  const retainedLvl=levelFromXp(retainedXp);
-
-  me.x=sp.x; me.y=sp.y;
-  me.xp=retainedXp;
-  me.level=retainedLvl;
-  me.lastUpgradeLevel=0;
-  me.upgradeStep=1;
-  me.dashCooldownUntil=0; me.dashUntil=0; me.dashEndlagUntil=0; me.lastDamage=0;
-  me.kx=0; me.ky=0;
-  Object.assign(me,freshStats());
-  me.hp=HP_BASE;
-  pendingUpgrades=0; upgradeOpen=false;
-  document.getElementById('respawn').style.display='none';
-  document.getElementById('upgradeOverlay').style.display='none';
-  alive=true;
-
-  checkUpgradeSteps();
-};
-
-// ── Pause ─────────────────────────────────────────────────────────────────
-function setManualPaused(v){
-  manualPaused=v;
-  document.getElementById('pauseOverlay').style.display=v?'flex':'none';
-  if(!v){pointer.x=canvas.width/2;pointer.y=canvas.height/2;}
-}
-document.getElementById('pauseBtn').onclick=()=>setManualPaused(!manualPaused);
-document.getElementById('resumeBtn').onclick=()=>setManualPaused(false);
-document.getElementById('buildHdr').onclick=()=>{
-  const b=document.getElementById('buildBody'), hide=b.style.display!=='none';
-  b.style.display=hide?'none':'block'; document.getElementById('buildToggle').textContent=hide?'▸':'▾';
-};
-addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&alive) setManualPaused(!manualPaused);
-  if(upgradeOpen){
-    if(e.key==='1'||e.code==='Digit1'||e.code==='Numpad1') selectUpgradeByIndex(0);
-    else if(e.key==='2'||e.code==='Digit2'||e.code==='Numpad2') selectUpgradeByIndex(1);
-    else if(e.key==='3'||e.code==='Digit3'||e.code==='Numpad3') selectUpgradeByIndex(2);
-  }
-});
-document.addEventListener('visibilitychange',()=>{ if(document.hidden&&alive) setManualPaused(true); });
-
-// ── Main Loop (Optimized for Pure 60 FPS) ──────────────────────────────────
-let lastPresence=0;
-function loop(t){
-  requestAnimationFrame(loop);
-  if(alive&&me){
-    const now=performance.now();
-    const maxHpTotal=Math.min(MAX_HP_CAP, HP_BASE+me.maxHpBonus);
-
-    // Shield recharge: only recharges out of combat
-    if(me.shieldMaxCharges>0 && me.shieldCharges<me.shieldMaxCharges && now-me.lastDamage>REGEN_DELAY && now>=me.shieldRechargeAt){
-      me.shieldCharges++;
-      if(me.shieldCharges<me.shieldMaxCharges) me.shieldRechargeAt=now+me.shieldCooldownMs;
-    }
-
-    // Danger zone DoT
-    const distC=Math.hypot(me.x-WORLD/2,me.y-WORLD/2);
-    const inZone=distC<CENTER_RADIUS;
-    if(inZone){
-      me.hp=Math.max(0,me.hp-CENTER_DOT/60);
-      me.lastDamage=now;
-      if(me.hp<=0){
-        alive=false;
-        const retainedXp=Math.floor(me.xp*0.40);
-        const retainedLvl=levelFromXp(retainedXp);
-        document.getElementById('finalLvl').textContent=me.level;
-        document.getElementById('retainedXpText').textContent=retainedXp;
-        document.getElementById('retainedLvlText').textContent=retainedLvl;
-        document.getElementById('deathMsg').textContent='The danger zone killed you!';
-        document.getElementById('respawn').style.display='flex';
-      }
-    }
-
-    // HP regeneration
-    if(!inZone && now-me.lastDamage>REGEN_DELAY && me.hp<maxHpTotal){
-      me.hp=Math.min(maxHpTotal,me.hp+REGEN_RATE*me.regenMult/60);
-    }
-
-    // Ice sliding physics
-    me.kx*=VEL_FRICTION; me.ky*=VEL_FRICTION;
-
-    if(!manualPaused){
-      // Holding left click dashes again automatically whenever the thruster is ready.
-      if(pointerDashHeld) tryDash();
-      let mvx,mvy;
-      if(now<me.dashUntil){
-        mvx=me.dashDX*DASH_SPEED; mvy=me.dashDY*DASH_SPEED;
-      } else {
-        const {dx,dy}=ptrToWorld(); const dist=Math.hypot(dx,dy)||1;
-        let speed=BASE_SPEED/(1+me.level*0.05)*me.speedMult;
-        if(me.berserkStacks>0 && me.hp/maxHpTotal<0.40) speed*=(1+0.30*me.berserkStacks);
-        if(now<me.adrenalineUntil) speed*=1.30;
-        if(now<me.dashEndlagUntil) speed*=0.42;
-        for(const id in peers){ const fp=peers[id]; if(fp&&fp.frost&&Math.hypot(fp.rx-me.x,fp.ry-me.y)<radiusFromLevel(fp.level||1,fp.bulk||0)+radiusFromLevel(me.level,me.bulk)+70){ speed*=0.7; break; } }
-        mvx=dist>6?dx/dist*speed:0; mvy=dist>6?dy/dist*speed:0;
-      }
-      me.x=Math.min(WORLD,Math.max(0,me.x+mvx+me.kx));
-      me.y=Math.min(WORLD,Math.max(0,me.y+mvy+me.ky));
-    } else {
-      me.x=Math.min(WORLD,Math.max(0,me.x+me.kx));
-      me.y=Math.min(WORLD,Math.max(0,me.y+me.ky));
-    }
-
-    const r=radiusFromLevel(me.level,me.bulk);
-
-    // Food collection
-    if(!manualPaused){
-      for(let i=0;i<food.length;i++){
-        if(eaten.has(i))continue;
-        const f=food[i];
-        const fd=Math.hypot(f.x-me.x,f.y-me.y);
-        if(me.magnet>0&&fd<r+me.magnet){f.x+=(me.x-f.x)*0.12;f.y+=(me.y-f.y)*0.12;}
-        if(fd<r){
-          eaten.add(i); me.xp+=Math.round((f.big?26:10)*me.xpMult); me.level=levelFromXp(me.xp);
-          net&&net.sendFood({i}); checkUpgradeSteps();
-          playEatSound(f.big);
-          setTimeout(()=>{
-            if(f.big){const ang=Math.random()*Math.PI*2,rad=Math.sqrt(Math.random())*CENTER_RADIUS;food[i].x=FCX+Math.cos(ang)*rad;food[i].y=FCY+Math.sin(ang)*rad;}
-            else{food[i].x=60+Math.random()*(WORLD-120);food[i].y=60+Math.random()*(WORLD-120);}
-            eaten.delete(i); net&&net.sendFood({i,respawn:true,x:food[i].x,y:food[i].y});
-          },3500+Math.random()*3000);
-        }
-      }
-    }
-
-    // Minions: 30 HP, weak attacks, partial body-block, eat pellets for half XP
-    if(me.minionCount>0){
-      if(!me.minionList||me.minionList.length!==me.minionCount){
-        const mHp=30+me.minionHpBonus;
-        me.minionList=Array.from({length:me.minionCount},(_,i)=>({
-          angle:0,
-          hp:mHp,
-          maxHp:mHp,
-          respawnAt:0,
-          dmgCooldown:0,
-          x:0,
-          y:0
-        }));
-      }
-      const orbitR=r*2.35, orbSpeed=0.045, orbR=r*0.42;
-      const mDmg=Math.round((6+me.minionDmgBonus)*me.minionBoost);
-      me.orbitBase=(me.orbitBase||0)+orbSpeed;
-      me.minionList.forEach((orb,mi)=>{
-        if(now<orb.respawnAt) return;
-        if(orb.hp<=0 && now>=orb.respawnAt){ orb.hp=orb.maxHp; }
-
-        orb.angle=me.orbitBase+(mi/me.minionCount)*Math.PI*2;
-        orb.x=me.x+Math.cos(orb.angle)*orbitR;
-        orb.y=me.y+Math.sin(orb.angle)*orbitR;
-
-        // Minion eats food
-        if(!manualPaused){
-          for(let i=0;i<food.length;i++){
-            if(eaten.has(i))continue;
-            const f=food[i];
-            if(Math.hypot(f.x-orb.x, f.y-orb.y)<orbR+5){
-              eaten.add(i); me.xp+=Math.round((f.big?26:10)*me.xpMult*0.5); me.level=levelFromXp(me.xp);
-              net&&net.sendFood({i}); checkUpgradeSteps();
-              playEatSound(f.big);
-              setTimeout(()=>{
-                if(f.big){const ang=Math.random()*Math.PI*2,rad=Math.sqrt(Math.random())*CENTER_RADIUS;food[i].x=FCX+Math.cos(ang)*rad;food[i].y=FCY+Math.sin(ang)*rad;}
-                else{food[i].x=60+Math.random()*(WORLD-120);food[i].y=60+Math.random()*(WORLD-120);}
-                eaten.delete(i); net&&net.sendFood({i,respawn:true,x:food[i].x,y:food[i].y});
-              },3500+Math.random()*3000);
-            }
-          }
-        }
-
-        // Minion combat: Deals 14 dmg, takes 15 contact dmg
-        if(now>=orb.dmgCooldown){
-          let hit=false;
-          for(const id in peers){
-            if(hit)break;
-            const p=peers[id]; if(!p)continue;
-            const pr=radiusFromLevel(p.level||1,p.bulk||0);
-            const od=Math.hypot(p.rx-orb.x,p.ry-orb.y);
-            if(od<pr+orbR){
-              net&&net.sendHit({dmg:mDmg,byName:me.name+' (minion)',kx:(p.rx-orb.x)/(od||1)*18,ky:(p.ry-orb.y)/(od||1)*18},id);
-              spawnHitSparks(p.rx, p.ry, (p.rx-orb.x)/(od||1), (p.ry-orb.y)/(od||1), '#00ff88');
-              spawnDamageText(p.rx, p.ry-pr, mDmg, false);
-              orb.hp-=10;
-              orb.dmgCooldown=now+900;
-              hit=true;
-            }
-          }
-          for(const id in bots){
-            if(hit)break;
-            const b=bots[id]; if(!b||b.down)continue;
-            const br=radiusFromLevel(b.level||1,b.bulk||0);
-            const od=Math.hypot(b.rx-orb.x,b.ry-orb.y);
-            if(od<br+orbR){
-              net&&net.sendHit({dmg:mDmg,byName:me.name+' (minion)',kx:(b.rx-orb.x)/(od||1)*18,ky:(b.ry-orb.y)/(od||1)*18},id);
-              spawnHitSparks(b.rx, b.ry, (b.rx-orb.x)/(od||1), (b.ry-orb.y)/(od||1), '#00ff88');
-              spawnDamageText(b.rx, b.ry-br, mDmg, false);
-              orb.hp-=10;
-              orb.dmgCooldown=now+900;
-              hit=true;
-            }
-          }
-          if(orb.hp<=0){
-            orb.hp=0;
-            orb.respawnAt=now+Math.max(8000,20000-me.minionHpBonus*200);
-            const popFx={type:'minionPop',x:orb.x,y:orb.y,color:me.color};
-            visualFx.push(popFx);
-            net&&net.sendFx(popFx);
-          }
-        }
+  // ── Effects Helpers ────────────────────────────────────────────────────────
+  function spawnBurst(x, y, color, count = 18, speed = 220) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (0.35 + Math.random() * 0.85) * speed;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0.35 + Math.random() * 0.35,
+        maxLife: 0.7,
+        size: 2 + Math.random() * 3.5,
+        color
       });
     }
+  }
 
-    // Dash hit detection (Capped at MAX_DAMAGE_CAP)
-    if(!manualPaused && now<me.dashUntil){
-      let berserkDmgMult=1;
-      if(me.berserkStacks>0 && me.hp/maxHpTotal<0.40) berserkDmgMult+=(0.20*me.berserkStacks);
-      const rawDmg=(16+me.level*1.3)*me.dashDmgMult*berserkDmgMult;
-      const baseDmg=Math.min(MAX_DAMAGE_CAP, rawDmg);
+  function spawnShockwave(x, y, color, maxR = 70) {
+    shockwaves.push({ x, y, color, r: 8, maxR, life: 0.38, maxLife: 0.38 });
+  }
 
-      for(const id in peers){
-        const p=peers[id]; if(!p||me.hitSet.has(id))continue;
-        const pr=radiusFromLevel(p.level||1,p.bulk||0);
-        const pd=Math.hypot(p.rx-me.x,p.ry-me.y);
-        if(pd<r+pr){
-          me.hitSet.add(id);
-          let finalDmg=baseDmg;
-          let isCrit=false;
-          if(me.executioner>0 && p.hp!=null && p.maxHp && (p.hp/p.maxHp)<0.50){
-            finalDmg=Math.min(MAX_DAMAGE_CAP, finalDmg*(1+me.executioner));
-            isCrit=true;
-          }
-          const dx=(p.rx-me.x)/(pd||1), dy=(p.ry-me.y)/(pd||1);
+  function triggerShake(mag, dur) {
+    shakeMag = Math.max(shakeMag, mag);
+    shakeTime = Math.max(shakeTime, dur);
+  }
 
-          spawnHitSparks(p.rx, p.ry, dx, dy, '#00ff88');
-          spawnDamageText(p.rx, p.ry-pr-10, Math.round(finalDmg), isCrit);
+  // ── Socket Connection ──────────────────────────────────────────────────────
+  function connectAndJoin() {
+    ensureAudio();
+    const playerName = nameInput.value.trim() || 'Pilot';
+    const roomCode = lobbyInput.value.trim().toUpperCase() || 'PUBLIC';
+    localStorage.setItem('neontrail_name', playerName);
 
-          net&&net.sendHit({dmg:finalDmg,byName:me.name,kx:dx*KNOCK*me.knockMult,ky:dy*KNOCK*me.knockMult},id);
-          if(peers[id]){peers[id].vkx=(peers[id].vkx||0)+dx*KNOCK*0.8;peers[id].vky=(peers[id].vky||0)+dy*KNOCK*0.8;}
-          if(me.lifesteal) me.hp=Math.min(maxHpTotal,me.hp+finalDmg*me.lifesteal);
-        }
-      }
-      for(const id in bots){
-        const b=bots[id]; if(!b||b.down||me.hitSet.has(id))continue;
-        const br=radiusFromLevel(b.level||1,b.bulk||0);
-        const bd=Math.hypot(b.rx-me.x,b.ry-me.y);
-        if(bd<r+br){
-          me.hitSet.add(id);
-          let finalDmg=baseDmg;
-          let isCrit=false;
-          if(me.executioner>0 && (b.hp/b.maxHp)<0.50){
-            finalDmg=Math.min(MAX_DAMAGE_CAP, finalDmg*(1+me.executioner));
-            isCrit=true;
-          }
-          const dx=(b.rx-me.x)/(bd||1), dy=(b.ry-me.y)/(bd||1);
+    startEl.style.display = 'none';
+    hudEl.style.display = 'block';
+    boostHudEl.style.display = 'block';
+    lbEl.style.display = 'block';
+    lbLobbyEl.textContent = `LOBBY: ${roomCode}`;
+    hudBestEl.textContent = formatTime(personalBest);
 
-          spawnHitSparks(b.rx, b.ry, dx, dy, '#00ff88');
-          spawnDamageText(b.rx, b.ry-br-10, Math.round(finalDmg), isCrit);
-
-          net&&net.sendHit({dmg:finalDmg,byName:me.name,kx:dx*KNOCK*me.knockMult,ky:dy*KNOCK*me.knockMult},id);
-          if(bots[id]){bots[id].vkx=(bots[id].vkx||0)+dx*KNOCK*0.5;bots[id].vky=(bots[id].vky||0)+dy*KNOCK*0.5;}
-          if(me.lifesteal) me.hp=Math.min(maxHpTotal,me.hp+finalDmg*me.lifesteal);
-        }
-      }
-    } else {
-      // Passive collision push
-      for(const id in peers){
-        const p=peers[id]; if(!p)continue;
-        const pr=radiusFromLevel(p.level||1,p.bulk||0);
-        const dx=me.x-p.rx, dy=me.y-p.ry, d=Math.hypot(dx,dy)||0.001, minD=r+pr;
-        if(d<minD){
-          const push=(minD-d)*0.5; me.x+=(dx/d)*push; me.y+=(dy/d)*push;
-        }
-      }
-      for(const id in bots){
-        const b=bots[id]; if(!b||b.down)continue;
-        const br=radiusFromLevel(b.level||1,b.bulk||0);
-        const dx=me.x-b.rx, dy=me.y-b.ry, d=Math.hypot(dx,dy)||0.001, minD=r+br;
-        if(d<minD){
-          const push=(minD-d)*0.5; me.x+=(dx/d)*push; me.y+=(dy/d)*push;
-        }
-      }
-      me.x=Math.min(WORLD,Math.max(0,me.x)); me.y=Math.min(WORLD,Math.max(0,me.y));
+    if (!socket) {
+      socket = io();
+      setupSocketEvents();
     }
+    joined = true;
+    socket.emit('join', { name: playerName, room: roomCode, color: selectedColor });
+  }
 
-    // Broadcast state
-    if(t-lastPresence>55){
-      lastPresence=t;
-      net&&net.sendState({
-        x:me.x,y:me.y,level:me.level,name:me.name,color:me.color,bulk:me.bulk,
-        hp:me.hp,maxHp:maxHpTotal,
-        shield:me.shieldCharges||0,
-        minions:me.minionCount||0,
-        upgrades:me.upgradeCounts,
-        frost:me.frostAura?1:0,
-        berserk:(me.berserkStacks>0 && (me.hp/maxHpTotal)<0.40)?1:0
-      });
-    }
+  playBtn.onclick = connectAndJoin;
+  nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') connectAndJoin(); });
 
-    // ── HUD Updates ──
-    const cdTotal=DASH_COOLDOWN*me.dashCdMult;
-    const cdRemaining=Math.max(0,me.dashCooldownUntil-now);
-    const xpPct=Math.round(xpProgress(me.xp)*100);
-    document.getElementById('lvlText').textContent='Lv '+me.level;
-    document.getElementById('xpText').textContent=me.xp+' XP';
-    document.getElementById('xpPctText').textContent=xpPct+'%';
-    document.getElementById('xpfill').style.width=xpPct+'%';
-    document.getElementById('hpfill').style.width=(me.hp/maxHpTotal*100)+'%';
-    document.getElementById('hpText').textContent=Math.ceil(me.hp)+'/'+maxHpTotal;
-    document.getElementById('dashfill').style.width=(100-cdRemaining/cdTotal*100)+'%';
-    document.getElementById('dashTimerText').textContent=cdRemaining>0?(cdRemaining/1000).toFixed(1)+'s':'READY';
-    document.getElementById('zoneWarn').style.display=inZone?'block':'none';
+  let lastCountdownBeep = -1;
 
-    if(me.level+'|'+JSON.stringify(me.upgradeCounts)!==lastBuildSig){ lastBuildSig=me.level+'|'+JSON.stringify(me.upgradeCounts); renderBuild(); }
-    const spdNow=me.speedMult*(me.berserkStacks&&me.hp/maxHpTotal<0.4?1+0.3*me.berserkStacks:1)*(now<me.adrenalineUntil?1.3:1);
-    const dmgNow=Math.min(MAX_DAMAGE_CAP, Math.round((16+me.level*1.3)*me.dashDmgMult));
-    const regenNow=REGEN_RATE*me.regenMult;
-    const aliveOrbs=me.minionList?me.minionList.filter(o=>o.hp>0&&now>=o.respawnAt).length:0;
-    const waveCd=Math.max(0,me.shockwaveCooldownUntil-now);
-    // Each bar fills as upgrades add to that stat and turns gold when that stat is maxed out.
-    setStatBars([
-      [me.bulk/0.3, '+'+Math.round(me.bulk*100)+'%'],
-      [me.maxHpBonus/200, maxHpTotal],
-      [(me.dashDmgMult-1)/1.5, dmgNow],
-      [(me.speedMult-1)/0.52, spdNow.toFixed(2)+'x'],
-      [(1-me.dashCdMult)/0.5255, (cdTotal/1000).toFixed(2)+'s'],
-      [(me.dashDurMult-1)/0.79, '+'+Math.round((me.dashDurMult-1)*100)+'%'],
-      [me.lifesteal/0.39, Math.round(me.lifesteal*100)+'%'],
-      [(me.regenMult-1)/1.7, regenNow.toFixed(2)+'/s'],
-      [me.dmgReduction/0.2, Math.round(me.dmgReduction*100)+'%'],
-      [me.killHeal/0.6, Math.round(me.killHeal*100)+'%'],
-      [me.magnet/280, '+'+me.magnet],
-      [(me.xpMult-1)/2, me.xpMult.toFixed(2)+'x'],
-      [me.minionCount/4, me.minionCount>0?aliveOrbs+'/'+me.minionCount:'0'],
-      [me.shieldMaxCharges/3, me.shieldMaxCharges>0?me.shieldCharges+'/'+me.shieldMaxCharges:'0'],
-      [me.shockwaveLevel>0?1-waveCd/4000:0, me.shockwaveLevel>0?(waveCd>0?(waveCd/1000).toFixed(1)+'s':'READY'):'-'],
-    ]);
+  function setupSocketEvents() {
+    socket.on('connect', () => {
+      myId = socket.id;
+    });
 
-    // Shield HUD
-    const shRow=document.getElementById('shieldRow');
-    if(me.shieldMaxCharges>0){
-      shRow.style.display='block';
-      if(me.shieldCharges>0){
-        shRow.textContent=`🛡️ Shield: ${me.shieldCharges}/${me.shieldMaxCharges} ready`;
-        shRow.style.color='#00ff88';
-      } else {
-        const inCombat=now-me.lastDamage<=REGEN_DELAY;
-        if(inCombat){
-          shRow.textContent='🛡️ Shield: Recharging (out of combat)';
-          shRow.style.color='#ff9f6b';
+    socket.on('roundInit', data => {
+      myId = socket.id;
+      arenaSize = data.arenaSize;
+      trailRadius = data.trailRadius;
+      headRadius = data.headRadius;
+      phase = data.phase;
+      phaseTimer = data.phaseTimer;
+      roundTime = data.roundTime;
+      particles = [];
+      shockwaves = [];
+      lastCountdownBeep = -1;
+
+      players = data.players.map(p => ({
+        ...p,
+        renderX: p.x,
+        renderY: p.y,
+        renderAngle: p.angle,
+        targetX: p.x,
+        targetY: p.y,
+        targetAngle: p.angle,
+        boosting: false,
+        kills: 0,
+        trail: p.trail || [[p.x, p.y]]
+      }));
+
+      roundOverOverlay.style.display = 'none';
+      specBanner.style.display = 'none';
+
+      const me = players.find(p => p.id === myId);
+      if (me) {
+        desiredAngle = me.angle;
+        camX = me.x;
+        camY = me.y;
+        spectateIndex = me.index;
+      } else if (players.length > 0) {
+        camX = players[0].x;
+        camY = players[0].y;
+        spectateIndex = 0;
+      }
+    });
+
+    socket.on('roundStart', () => {
+      phase = 'playing';
+      countdownOverlay.style.display = 'none';
+      playTone(880, 0.22, 'triangle', 0.1, 1320);
+    });
+
+    socket.on('snap', snap => {
+      phase = snap.phase;
+      phaseTimer = snap.phaseTimer;
+      roundTime = snap.roundTime;
+
+      for (let i = 0; i < snap.players.length; i++) {
+        const sp = snap.players[i];
+        const p = players[sp.i];
+        if (!p) continue;
+
+        const wasBoosting = p.boosting;
+        p.targetX = sp.x;
+        p.targetY = sp.y;
+        p.targetAngle = sp.a;
+        p.speed = sp.s;
+        p.boosting = !!sp.b;
+        p.boostCooldown = sp.bc;
+        p.alive = !!sp.al;
+        p.survivalTime = sp.st;
+        p.kills = sp.k;
+
+        if (p.boosting && !wasBoosting) {
+          spawnShockwave(p.x, p.y, p.color, 44);
+          if (p.id === myId) {
+            playTone(220, 0.25, 'sawtooth', 0.08, 520);
+            triggerShake(4, 0.15);
+          }
+        }
+      }
+
+      if (snap.segs && snap.segs.length > 0) {
+        for (let i = 0; i < snap.segs.length; i++) {
+          const [pIdx, vx, vy] = snap.segs[i];
+          const p = players[pIdx];
+          if (p) p.trail.push([vx, vy]);
+        }
+      }
+    });
+
+    socket.on('eliminated', ev => {
+      const p = players[ev.index];
+      if (p) {
+        p.alive = false;
+        p.x = ev.x;
+        p.y = ev.y;
+        p.renderX = ev.x;
+        p.renderY = ev.y;
+        p.survivalTime = ev.survivalTime;
+      }
+      spawnBurst(ev.x, ev.y, ev.color, 26, 260);
+      spawnShockwave(ev.x, ev.y, ev.color, 85);
+
+      const me = players.find(pl => pl.id === myId);
+      if (ev.id === myId) {
+        playTone(150, 0.45, 'sawtooth', 0.14, 45);
+        triggerShake(10, 0.35);
+
+        if (ev.survivalTime > personalBest) {
+          personalBest = ev.survivalTime;
+          localStorage.setItem(PERSONAL_BEST_KEY, String(personalBest));
+          hudBestEl.textContent = formatTime(personalBest);
+        }
+
+        specBanner.style.display = 'block';
+        if (ev.reason === 'boundary') {
+          specTitle.textContent = 'OUT OF BOUNDS';
+          specSub.textContent = 'Hit arena wall — Press Tab or Click to cycle camera';
+        } else if (ev.reason === 'self') {
+          specTitle.textContent = 'SELF COLLISION';
+          specSub.textContent = 'Crossed your own trail — Press Tab or Click to cycle camera';
         } else {
-          const rem=Math.max(0,me.shieldRechargeAt-now);
-          shRow.textContent=`🛡️ Shield: Recharging (${Math.ceil(rem/1000)}s)`;
-          shRow.style.color='#8b949e';
+          specTitle.textContent = 'ELIMINATED';
+          specSub.textContent = `Cut off by ${ev.killedBy || 'rival'} — Press Tab or Click to cycle camera`;
+        }
+        cycleSpectate(1);
+      } else if (me && me.alive) {
+        const dx = ev.x - me.renderX;
+        const dy = ev.y - me.renderY;
+        if (dx * dx + dy * dy < 600 * 600) {
+          playTone(190, 0.2, 'triangle', 0.06, 70);
+          triggerShake(4, 0.15);
         }
       }
-    } else shRow.style.display='none';
-  }
+    });
 
-  // Smooth peer and bot interpolation
-  for(const id in peers){
-    const p=peers[id]; if(!p)continue;
-    p.vkx=(p.vkx||0)*VEL_FRICTION; p.vky=(p.vky||0)*VEL_FRICTION;
-    p.rx+=(p.x-p.rx)*0.18+p.vkx; p.ry+=(p.y-p.ry)*0.18+p.vky;
-  }
-  for(const id in bots){
-    const b=bots[id]; if(!b)continue;
-    b.vkx=(b.vkx||0)*VEL_FRICTION; b.vky=(b.vky||0)*VEL_FRICTION;
-    b.rx+=(b.x-b.rx)*0.28+b.vkx; b.ry+=(b.y-b.ry)*0.28+b.vky;
-  }
+    socket.on('roundOver', data => {
+      phase = 'roundOver';
+      countdownOverlay.style.display = 'none';
+      specBanner.style.display = 'none';
+      roundOverOverlay.style.display = 'flex';
 
-  draw();
-  updateBoard();
-}
-
-// ── Rendering & Visuals (Cyberpunk Audio Synth Styling) ────────────────────
-function draw(){
-  // Matte dark brushed canvas
-  ctx.fillStyle='#090c10'; ctx.fillRect(0,0,canvas.width,canvas.height);
-
-  // ── FOV zoom: scale out as the player grows so big blobs still see their surroundings
-  let zoom = 1.0;
-  if(me && alive){
-    const playerR = radiusFromLevel(me.level, me.bulk);
-    // FOV_BASE_RADIUS is radius at lv1/no-bulk. zoom shrinks as radius grows.
-    // Make fresh blobs read larger without taking away the wide view earned by giants.
-    zoom = Math.max(0.30, Math.min(1.24, 0.28 + 0.96 * (FOV_BASE_RADIUS / playerR)));
-  }
-
-  const camX=(me?me.x:WORLD/2)-canvas.width/(2*zoom),
-        camY=(me?me.y:WORLD/2)-canvas.height/(2*zoom);
-  ctx.save();
-  ctx.scale(zoom, zoom);
-  ctx.translate(-camX,-camY);
-
-  // Modern grid lines
-  ctx.strokeStyle='#131922'; ctx.lineWidth=1;
-  for(let x=0;x<=WORLD;x+=160){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,WORLD);ctx.stroke();}
-  for(let y=0;y<=WORLD;y+=160){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(WORLD,y);ctx.stroke();}
-
-  // ── Biomes / City Zones ─────────────────────────────────────────────────────────────────────
-  // Forest Biome — top-left quarter (rich green)
-  ctx.save();
-  const grad1=ctx.createRadialGradient(1300,1300,0,1300,1300,1100);
-  grad1.addColorStop(0,'rgba(10,35,15,0.55)'); grad1.addColorStop(1,'rgba(10,35,15,0)');
-  ctx.fillStyle=grad1; ctx.fillRect(0,0,WORLD,WORLD);
-  // Tree silhouettes
-  ctx.fillStyle='rgba(0,80,20,0.18)';
-  [[900,800],[1100,600],[1400,900],[700,1200],[1600,1100],[1200,400],[600,500],[1800,700],[500,900],[1300,1500]].forEach(([tx,ty])=>{
-    ctx.beginPath(); ctx.moveTo(tx,ty-55); ctx.lineTo(tx-30,ty+22); ctx.lineTo(tx+30,ty+22); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(tx,ty-80); ctx.lineTo(tx-22,ty-12); ctx.lineTo(tx+22,ty-12); ctx.closePath(); ctx.fill();
-  });
-  ctx.restore();
-
-  // Desert / Wasteland — top-right
-  ctx.save();
-  const grad2=ctx.createRadialGradient(5900,1300,0,5900,1300,1100);
-  grad2.addColorStop(0,'rgba(55,35,8,0.45)'); grad2.addColorStop(1,'rgba(55,35,8,0)');
-  ctx.fillStyle=grad2; ctx.fillRect(0,0,WORLD,WORLD);
-  // Cactus shapes
-  ctx.strokeStyle='rgba(100,140,50,0.22)'; ctx.lineWidth=7;
-  [[5500,900],[5800,600],[6100,1000],[6400,800],[5700,1300],[6000,500],[5300,1100],[6300,1200]].forEach(([tx,ty])=>{
-    ctx.beginPath(); ctx.moveTo(tx,ty+40); ctx.lineTo(tx,ty-50); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(tx-22,ty-10); ctx.lineTo(tx,ty-10); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(tx+22,ty); ctx.lineTo(tx,ty); ctx.stroke();
-  });
-  ctx.restore();
-
-  // Tundra / Snow — bottom-left
-  ctx.save();
-  const grad3=ctx.createRadialGradient(1300,5900,0,1300,5900,1100);
-  grad3.addColorStop(0,'rgba(40,55,80,0.45)'); grad3.addColorStop(1,'rgba(40,55,80,0)');
-  ctx.fillStyle=grad3; ctx.fillRect(0,0,WORLD,WORLD);
-  // Ice crystal dots
-  ctx.fillStyle='rgba(180,220,255,0.10)';
-  for(let ix=500;ix<2400;ix+=140) for(let iy=4900;iy<6800;iy+=140){
-    ctx.beginPath(); ctx.arc(ix+(Math.sin(ix*iy)*28),iy+(Math.cos(ix*iy)*18),10+Math.sin(ix)*8,0,Math.PI*2); ctx.fill();
-  }
-  ctx.restore();
-
-  // Volcano / Lava — bottom-right
-  ctx.save();
-  const grad4=ctx.createRadialGradient(5900,5900,0,5900,5900,1100);
-  grad4.addColorStop(0,'rgba(80,15,5,0.55)'); grad4.addColorStop(1,'rgba(80,15,5,0)');
-  ctx.fillStyle=grad4; ctx.fillRect(0,0,WORLD,WORLD);
-  // Lava crack lines
-  ctx.strokeStyle='rgba(255,80,20,0.12)'; ctx.lineWidth=3;
-  [[5600,5600,5900,5800],[5800,6000,6100,5700],[6200,5500,5700,6200],[5400,6100,6000,6300]].forEach(([x1,y1,x2,y2])=>{
-    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-  });
-  ctx.restore();
-
-  // City District — upper-mid (buildings/grid)
-  ctx.save();
-  const grad5=ctx.createRadialGradient(3600,900,0,3600,900,800);
-  grad5.addColorStop(0,'rgba(20,28,45,0.65)'); grad5.addColorStop(1,'rgba(20,28,45,0)');
-  ctx.fillStyle=grad5; ctx.fillRect(0,0,WORLD,WORLD);
-  // Building blocks
-  ctx.strokeStyle='rgba(0,229,255,0.07)'; ctx.lineWidth=1;
-  for(let bx=3100;bx<4100;bx+=60){
-    const bh=80+((bx*13)%120);
-    ctx.strokeRect(bx, 400, 42, bh);
-  }
-  ctx.restore();
-
-  // Biome labels (only visible in their region)
-  ctx.save();
-  ctx.font='900 22px -apple-system,sans-serif';
-  ctx.textAlign='center';
-  ctx.fillStyle='rgba(0,200,60,0.18)';  ctx.fillText('🌲 FOREST',    1300, 300);
-  ctx.fillStyle='rgba(200,160,50,0.18)'; ctx.fillText('🏜 DESERT',    5900, 300);
-  ctx.fillStyle='rgba(120,190,255,0.18)';ctx.fillText('❄ TUNDRA',    1300,6900);
-  ctx.fillStyle='rgba(255,80,20,0.18)';  ctx.fillText('🌋 VOLCANO',   5900,6900);
-  ctx.fillStyle='rgba(0,229,255,0.18)';  ctx.fillText('🏙 CITY',      3600, 200);
-  ctx.restore();
-
-  // Glowing Arena Outer Boundary
-  ctx.strokeStyle='rgba(0,255,136,0.35)'; ctx.lineWidth=3;
-  ctx.strokeRect(0,0,WORLD,WORLD);
-
-  // Danger zone — pulsing neon red/crimson core
-  const pulse=Math.sin(Date.now()*0.003)*0.5+0.5;
-  ctx.beginPath(); ctx.arc(FCX,FCY,CENTER_RADIUS,0,Math.PI*2);
-  ctx.fillStyle=`rgba(255,40,70,${0.04+pulse*0.05})`; ctx.fill();
-  ctx.strokeStyle=`rgba(255,51,102,${0.4+pulse*0.45})`; ctx.lineWidth=3+pulse*2; ctx.stroke();
-  ctx.fillStyle=`rgba(255,100,130,${0.5+pulse*0.35})`;
-  ctx.font='900 13px sans-serif'; ctx.textAlign='center';
-  ctx.fillText('☠ DANGER ZONE',FCX,FCY-CENTER_RADIUS+22);
-
-  // Food pellets (Cyber energy cores)
-  for(let i=0;i<food.length;i++){
-    if(eaten.has(i))continue;
-    const f=food[i];
-    ctx.fillStyle=f.c; ctx.beginPath(); ctx.arc(f.x,f.y,f.big?7:4,0,Math.PI*2); ctx.fill();
-    if(f.big){
-      ctx.strokeStyle='rgba(255,255,255,0.7)'; ctx.lineWidth=1.5; ctx.stroke();
-      ctx.beginPath(); ctx.arc(f.x,f.y,10,0,Math.PI*2);
-      ctx.strokeStyle='rgba(0,255,136,0.25)'; ctx.lineWidth=1; ctx.stroke();
-    }
-  }
-
-  // Visual Effects (Sparks, Shockwaves, Shield Breaks, Minion Pops)
-  for(let i=visualFx.length-1;i>=0;i--){
-    const fx=visualFx[i];
-    if(fx.type==='shockwave'){
-      fx.r+=(fx.maxR-fx.r)*0.18;
-      fx.alpha*=0.91;
-      ctx.beginPath(); ctx.arc(fx.x,fx.y,fx.r,0,Math.PI*2);
-      ctx.strokeStyle=`rgba(0,255,136,${fx.alpha*0.85})`; ctx.lineWidth=4*fx.alpha+1; ctx.stroke();
-      if(fx.alpha<0.04) visualFx.splice(i,1);
-    } else if(fx.type==='shieldBreak'){
-      fx.r+=2.2; fx.alpha*=0.88;
-      ctx.beginPath(); ctx.arc(fx.x,fx.y,fx.r,0,Math.PI*2);
-      ctx.strokeStyle=`rgba(0,255,136,${fx.alpha})`; ctx.lineWidth=2.5; ctx.stroke();
-      if(fx.alpha<0.05) visualFx.splice(i,1);
-    } else if(fx.type==='spark'){
-      fx.x+=fx.vx; fx.y+=fx.vy;
-      fx.vx*=0.92; fx.vy*=0.92;
-      fx.alpha*=0.89;
-      ctx.beginPath(); ctx.arc(fx.x,fx.y,fx.size||2.5,0,Math.PI*2);
-      ctx.fillStyle=fx.color||'#00ff88';
-      ctx.globalAlpha=Math.max(0, fx.alpha);
-      ctx.fill();
-      ctx.globalAlpha=1;
-      if(fx.alpha<0.05) visualFx.splice(i,1);
-    } else if(fx.type==='minionHit'){
-      fx.r+=1.5; fx.alpha*=0.85;
-      ctx.beginPath(); ctx.arc(fx.x,fx.y,fx.r,0,Math.PI*2);
-      ctx.strokeStyle=`rgba(255,255,255,${fx.alpha})`; ctx.lineWidth=2; ctx.stroke();
-      if(fx.alpha<0.05) visualFx.splice(i,1);
-    } else if(fx.type==='minionPop'){
-      if(!fx.sparks){
-        fx.sparks=Array.from({length:10},()=>({
-          x:fx.x, y:fx.y,
-          vx:(Math.random()-0.5)*7, vy:(Math.random()-0.5)*7,
-          alpha:1
-        }));
+      const me = players.find(p => p.id === myId);
+      const myStanding = data.standings.find(s => s.id === myId);
+      if (myStanding && myStanding.survivalTime > personalBest) {
+        personalBest = myStanding.survivalTime;
+        localStorage.setItem(PERSONAL_BEST_KEY, String(personalBest));
+        hudBestEl.textContent = formatTime(personalBest);
       }
-      let anyAlive=false;
-      fx.sparks.forEach(s=>{
-        s.x+=s.vx; s.y+=s.vy; s.alpha*=0.89;
-        if(s.alpha>0.05){
-          anyAlive=true;
-          ctx.beginPath(); ctx.arc(s.x,s.y,3,0,Math.PI*2);
-          ctx.fillStyle=`rgba(0,255,136,${s.alpha})`; ctx.fill();
+
+      if (data.winner) {
+        roWinner.textContent = `${data.winner.name} Wins!`;
+        roWinner.style.color = data.winner.color;
+        if (data.winner.id === myId) {
+          roTag.textContent = 'VICTORY // LAST PLAYER ALIVE';
+          playTone(523.25, 0.35, 'triangle', 0.1, 783.99);
+        } else {
+          roTag.textContent = `ROUND ${data.roundNumber} COMPLETE`;
         }
-      });
-      if(!anyAlive) visualFx.splice(i,1);
-    }
-  }
-
-  // Draw Peers
-  for(const id in peers){
-    const p=peers[id]; if(!p)continue;
-    const skin=peerSkins[id]&&peerSkins[id].img;
-    const pr=radiusFromLevel(p.level||1,p.bulk||0);
-
-    // Draw Peer's minions
-    if(p.minions>0){
-      const pOrbR=pr*0.42;
-      const pOrbitR=pr*2.35;
-      const baseAngle=Date.now()*0.0028;
-      for(let m=0;m<p.minions;m++){
-        const angle=baseAngle+(m/p.minions)*Math.PI*2;
-        const ox=p.rx+Math.cos(angle)*pOrbitR;
-        const oy=p.ry+Math.sin(angle)*pOrbitR;
-        ctx.globalAlpha=0.88;
-        drawBlob(ox,oy,pOrbR,p.color||'#888','',0,null,skin&&skin.complete?skin:null);
-        ctx.globalAlpha=1;
+      } else {
+        roWinner.textContent = 'Draw!';
+        roWinner.style.color = '#fff';
+        roTag.textContent = `ROUND ${data.roundNumber} COMPLETE`;
       }
-    }
 
-    // Draw Peer's blob
-    drawBlob(p.rx,p.ry,pr,p.color||'#888',p.name||'?',p.level||1,
-      (p.hp!=null&&p.maxHp)?p.hp/p.maxHp:null,skin&&skin.complete?skin:null);
-    drawUpgradeVisuals(p.rx,p.ry,pr,p.upgrades,false);
-    drawBuildBadges(p.rx,p.ry,pr,p.upgrades);
-
-    // Draw Peer's shield rings
-    if(p.shield>0){
-      for(let s=0;s<p.shield;s++){
-        ctx.beginPath(); ctx.arc(p.rx,p.ry,pr+8+s*5,0,Math.PI*2);
-        ctx.strokeStyle=`rgba(0,255,136,${0.85-s*0.2})`; ctx.lineWidth=2.5;
-        ctx.setLineDash([7,5]); ctx.stroke(); ctx.setLineDash([]);
+      if (myStanding) {
+        roStats.innerHTML =
+          `Your Rank: <b>#${myStanding.rank} / ${data.standings.length}</b><br>` +
+          `Survival Time: <b>${formatTime(myStanding.survivalTime)}</b><br>` +
+          `Personal Best: <b>${formatTime(personalBest)}</b>`;
+      } else {
+        roStats.innerHTML = `Spectated Round ${data.roundNumber}`;
       }
-    }
-
-    // Draw Peer's Frost Aura
-    if(p.frost>0){
-      const frostPulse=0.4+0.2*Math.sin(Date.now()*0.004);
-      ctx.beginPath(); ctx.arc(p.rx,p.ry,pr+18,0,Math.PI*2);
-      ctx.strokeStyle=`rgba(0,229,255,${frostPulse})`; ctx.lineWidth=2.5;
-      ctx.setLineDash([8,6]); ctx.stroke(); ctx.setLineDash([]);
-    }
-
-    // Draw Peer's Berserk Flame
-    if(p.berserk>0){
-      const firePulse=0.5+0.35*Math.sin(Date.now()*0.008);
-      ctx.beginPath(); ctx.arc(p.rx,p.ry,pr+5,0,Math.PI*2);
-      ctx.strokeStyle=`rgba(255,60,20,${firePulse})`; ctx.lineWidth=3;
-      ctx.stroke();
-    }
-  }
-
-  // Bots (rendered identically to human players with upgrade visuals, shields, and auras)
-  for(const id in bots){
-    const b=bots[id]; if(!b||b.down)continue;
-    const br=radiusFromLevel(b.level||1,b.bulk||0);
-    drawBlob(b.rx,b.ry,br,b.color,b.name,b.level,b.hp/b.maxHp,null);
-    if(b.upgrades){
-      drawUpgradeVisuals(b.rx,b.ry,br,b.upgrades,false);
-      drawBuildBadges(b.rx,b.ry,br,b.upgrades);
-    }
-    if(b.shield>0){
-      for(let s=0;s<b.shield;s++){
-        ctx.beginPath(); ctx.arc(b.rx,b.ry,br+8+s*5,0,Math.PI*2);
-        ctx.strokeStyle=`rgba(0,255,136,${0.85-s*0.2})`; ctx.lineWidth=2.5;
-        ctx.setLineDash([7,5]); ctx.stroke(); ctx.setLineDash([]);
-      }
-    }
-    if(b.frost>0){
-      const frostPulse=0.4+0.2*Math.sin(Date.now()*0.004);
-      ctx.beginPath(); ctx.arc(b.rx,b.ry,br+18,0,Math.PI*2);
-      ctx.strokeStyle=`rgba(0,229,255,${frostPulse})`; ctx.lineWidth=2.5;
-      ctx.setLineDash([8,6]); ctx.stroke(); ctx.setLineDash([]);
-    }
-    if(b.berserk>0){
-      const firePulse=0.5+0.35*Math.sin(Date.now()*0.008);
-      ctx.beginPath(); ctx.arc(b.rx,b.ry,br+5,0,Math.PI*2);
-      ctx.strokeStyle=`rgba(255,60,20,${firePulse})`; ctx.lineWidth=3;
-      ctx.stroke();
-    }
-    if(b.dashing){
-      ctx.beginPath(); ctx.arc(b.rx,b.ry,br+7,0,Math.PI*2);
-      ctx.strokeStyle='rgba(255,255,255,0.7)'; ctx.lineWidth=2.5;
-      ctx.stroke();
-    }
-  }
-
-  // Local Player's Orbiting Minions
-  if(me&&alive&&me.minionList){
-    const r=radiusFromLevel(me.level,me.bulk);
-    const orbR=r*0.42;
-    const now=performance.now();
-    me.minionList.forEach(orb=>{
-      if(now<orb.respawnAt){
-        ctx.beginPath(); ctx.arc(orb.x,orb.y,orbR,0,Math.PI*2);
-        ctx.strokeStyle='rgba(0,255,136,0.2)'; ctx.lineWidth=1.5;
-        ctx.setLineDash([4,4]); ctx.stroke(); ctx.setLineDash([]);
-        return;
-      }
-      if(orb.x===0&&orb.y===0)return;
-
-      ctx.globalAlpha=0.88;
-      drawBlob(orb.x,orb.y,orbR,me.color,'',0,null,ownSkin&&ownSkin.complete?ownSkin:null);
-      ctx.globalAlpha=1;
-
-      // Minion mini HP bar (out of 75 max HP)
-      const hpFrac=Math.max(0,orb.hp/orb.maxHp);
-      ctx.fillStyle='rgba(0,0,0,0.6)';
-      ctx.fillRect(orb.x-orbR, orb.y-orbR-6, orbR*2, 3.5);
-      ctx.fillStyle=hpFrac>0.35?'#00ff88':'#ff3366';
-      ctx.fillRect(orb.x-orbR, orb.y-orbR-6, orbR*2*hpFrac, 3.5);
+      roNext.textContent = `Next round starting in ${Math.ceil(data.nextRoundIn)}s...`;
     });
   }
 
-  // Local Player
-  if(me&&alive){
-    const r=radiusFromLevel(me.level,me.bulk);
+  function cycleSpectate(dir = 1) {
+    const aliveList = players.filter(p => p.alive);
+    if (aliveList.length === 0) return;
+    const curPos = aliveList.findIndex(p => p.index === spectateIndex);
+    const nextPos = (curPos + dir + aliveList.length) % aliveList.length;
+    spectateIndex = aliveList[nextPos].index;
+  }
 
-    drawBlob(me.x,me.y,r,me.color,me.name+' (you)',me.level,me.hp/(Math.min(MAX_HP_CAP,HP_BASE+me.maxHpBonus)),ownSkin&&ownSkin.complete?ownSkin:null);
-    drawUpgradeVisuals(me.x,me.y,r,me.upgradeCounts,true);
-    drawBuildBadges(me.x,me.y,r,me.upgradeCounts);
+  // ── Input Handling ─────────────────────────────────────────────────────────
+  window.addEventListener('mousemove', e => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    mouseActive = true;
+  });
 
-    // Shield rings
-    if(me.shieldCharges>0){
-      for(let s=0;s<me.shieldCharges;s++){
-        ctx.beginPath(); ctx.arc(me.x,me.y,r+8+s*5,0,Math.PI*2);
-        ctx.strokeStyle=`rgba(0,255,136,${0.85-s*0.2})`; ctx.lineWidth=2.5;
-        ctx.setLineDash([7,5]); ctx.stroke(); ctx.setLineDash([]);
+  window.addEventListener('mousedown', e => {
+    if (!joined || e.button !== 0) return;
+    ensureAudio();
+    const me = players.find(p => p.id === myId);
+    if (me && me.alive) {
+      boostQueued = true;
+    } else if (me && !me.alive && phase === 'playing') {
+      cycleSpectate(1);
+    }
+  });
+
+  window.addEventListener('touchstart', e => {
+    if (!joined || e.touches.length === 0) return;
+    ensureAudio();
+    mouseX = e.touches[0].clientX;
+    mouseY = e.touches[0].clientY;
+    mouseActive = true;
+  }, { passive: true });
+
+  window.addEventListener('touchmove', e => {
+    if (!joined || e.touches.length === 0) return;
+    mouseX = e.touches[0].clientX;
+    mouseY = e.touches[0].clientY;
+    mouseActive = true;
+  }, { passive: true });
+
+  window.addEventListener('keydown', e => {
+    if (!joined) return;
+    const k = e.key.toLowerCase();
+    keys.add(k);
+    if (k === ' ' || k === 'spacebar') {
+      e.preventDefault();
+      boostQueued = true;
+    } else if (k === 'tab') {
+      e.preventDefault();
+      const me = players.find(p => p.id === myId);
+      if (!me || !me.alive) cycleSpectate(1);
+    }
+    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+      mouseActive = false;
+    }
+  });
+
+  window.addEventListener('keyup', e => {
+    keys.delete(e.key.toLowerCase());
+  });
+
+  function computeDesiredAngle(me) {
+    // WASD / Arrow directional steering if any direction key is held
+    let kx = 0, ky = 0;
+    if (keys.has('w') || keys.has('arrowup')) ky -= 1;
+    if (keys.has('s') || keys.has('arrowdown')) ky += 1;
+    if (keys.has('a') || keys.has('arrowleft')) kx -= 1;
+    if (keys.has('d') || keys.has('arrowright')) kx += 1;
+
+    if (kx !== 0 || ky !== 0) {
+      return Math.atan2(ky, kx);
+    }
+
+    if (mouseActive && me) {
+      const worldMouseX = camX + (mouseX - window.innerWidth / 2);
+      const worldMouseY = camY + (mouseY - window.innerHeight / 2);
+      const dx = worldMouseX - me.renderX;
+      const dy = worldMouseY - me.renderY;
+      if (dx * dx + dy * dy > 16) {
+        return Math.atan2(dy, dx);
+      }
+    }
+    return desiredAngle;
+  }
+
+  function lerpAngle(a, b, t) {
+    let diff = b - a;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    return a + diff * t;
+  }
+
+  // ── Main Render & Update Loop ──────────────────────────────────────────────
+  let lastFrameTime = performance.now();
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+    lastFrameTime = now;
+
+    update(dt, now);
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  function update(dt, now) {
+    if (!joined) return;
+
+    const me = players.find(p => p.id === myId);
+
+    // Smoothly interpolate player positions & angles
+    const lerpFactor = Math.min(1, dt * 20);
+    for (let i = 0; i < players.length; i++) {
+      const p = players[i];
+      if (!p.alive) continue;
+      p.renderX += (p.targetX - p.renderX) * lerpFactor;
+      p.renderY += (p.targetY - p.renderY) * lerpFactor;
+      p.renderAngle = lerpAngle(p.renderAngle, p.targetAngle, lerpFactor);
+
+      // Boost flame trail particles
+      if (p.boosting && Math.random() < 0.85) {
+        const backX = p.renderX - Math.cos(p.renderAngle) * 10;
+        const backY = p.renderY - Math.sin(p.renderAngle) * 10;
+        const spread = (Math.random() - 0.5) * 0.8;
+        particles.push({
+          x: backX,
+          y: backY,
+          vx: -Math.cos(p.renderAngle + spread) * (80 + Math.random() * 80),
+          vy: -Math.sin(p.renderAngle + spread) * (80 + Math.random() * 80),
+          life: 0.22,
+          maxLife: 0.22,
+          size: 2.5 + Math.random() * 2,
+          color: '#ffffff'
+        });
       }
     }
 
-    // Frost Aura
-    if(me.frostAura){
-      const frostPulse=0.4+0.2*Math.sin(Date.now()*0.004);
-      ctx.beginPath(); ctx.arc(me.x,me.y,r+18,0,Math.PI*2);
-      ctx.strokeStyle=`rgba(0,229,255,${frostPulse})`; ctx.lineWidth=2.5;
-      ctx.setLineDash([8,6]); ctx.stroke(); ctx.setLineDash([]);
+    // Send local player input
+    if (me && me.alive && (phase === 'playing' || phase === 'countdown')) {
+      desiredAngle = computeDesiredAngle(me);
+      const angleChanged = lastSentAngle === null || Math.abs(desiredAngle - lastSentAngle) > 0.012;
+      if (boostQueued || (angleChanged && now - lastInputSentAt >= 16)) {
+        socket.emit('input', {
+          angle: desiredAngle,
+          boost: boostQueued
+        });
+        lastSentAngle = desiredAngle;
+        lastInputSentAt = now;
+        boostQueued = false;
+      }
+    } else {
+      boostQueued = false;
     }
 
-    // Berserk Fire
-    if(me.berserkStacks>0 && (me.hp/(Math.min(MAX_HP_CAP,HP_BASE+me.maxHpBonus)))<0.40){
-      const firePulse=0.5+0.35*Math.sin(Date.now()*0.008);
-      ctx.beginPath(); ctx.arc(me.x,me.y,r+5,0,Math.PI*2);
-      ctx.strokeStyle=`rgba(255,60,20,${firePulse})`; ctx.lineWidth=3;
-      ctx.stroke();
+    // Camera tracking
+    let targetCamX = camX, targetCamY = camY;
+    if (me && me.alive) {
+      targetCamX = me.renderX;
+      targetCamY = me.renderY;
+    } else {
+      const spec = players[spectateIndex];
+      if (spec && spec.alive) {
+        targetCamX = spec.renderX;
+        targetCamY = spec.renderY;
+      } else {
+        const firstAlive = players.find(p => p.alive);
+        if (firstAlive) {
+          spectateIndex = firstAlive.index;
+          targetCamX = firstAlive.renderX;
+          targetCamY = firstAlive.renderY;
+        }
+      }
     }
+    camX += (targetCamX - camX) * Math.min(1, dt * 12);
+    camY += (targetCamY - camY) * Math.min(1, dt * 12);
+
+    if (shakeTime > 0) {
+      shakeTime = Math.max(0, shakeTime - dt);
+      if (shakeTime === 0) shakeMag = 0;
+    }
+
+    // Particles & shockwaves
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vx *= 0.94;
+      pt.vy *= 0.94;
+      pt.life -= dt;
+      if (pt.life <= 0) particles.splice(i, 1);
+    }
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const sw = shockwaves[i];
+      sw.life -= dt;
+      if (sw.life <= 0) {
+        shockwaves.splice(i, 1);
+      } else {
+        sw.r = sw.maxR * (1 - sw.life / sw.maxLife);
+      }
+    }
+
+    // Update Countdown UI
+    if (phase === 'countdown') {
+      countdownOverlay.style.display = 'flex';
+      const secLeft = Math.max(1, Math.ceil(phaseTimer));
+      countdownNum.textContent = secLeft;
+      if (secLeft !== lastCountdownBeep) {
+        lastCountdownBeep = secLeft;
+        playTone(440, 0.1, 'sine', 0.08);
+      }
+    } else {
+      countdownOverlay.style.display = 'none';
+    }
+
+    // Update Minimal HUD & Leaderboard
+    updateHUD(me);
   }
 
-  // Floating Combat Damage Numbers
-  for(let i=floatingTexts.length-1; i>=0; i--){
-    const ft=floatingTexts[i];
-    ft.y += ft.vy;
-    ft.alpha -= 0.022;
+  function updateHUD(me) {
+    if (players.length === 0) return;
+
+    let aliveCount = 0;
+    for (let i = 0; i < players.length; i++) {
+      if (players[i].alive) aliveCount++;
+    }
+    hudAliveEl.textContent = `${aliveCount} / ${players.length}`;
+
+    const sorted = [...players].sort((a, b) => {
+      if (a.alive !== b.alive) return a.alive ? -1 : 1;
+      if (a.alive) return b.kills - a.kills;
+      return b.survivalTime - a.survivalTime;
+    });
+
+    const myRank = me ? sorted.findIndex(p => p.id === myId) + 1 : 0;
+    hudRankEl.textContent = me ? `#${myRank} / ${players.length}` : 'SPEC';
+
+    const curTime = me ? (me.alive ? roundTime : me.survivalTime) : roundTime;
+    hudTimeEl.textContent = formatTime(curTime);
+    if (me && me.alive && curTime > personalBest) {
+      hudBestEl.textContent = formatTime(curTime);
+    }
+
+    // Boost indicator
+    if (me && me.alive) {
+      if (me.boosting) {
+        boostStateEl.textContent = 'BOOSTING!';
+        boostStateEl.style.color = '#ffd166';
+        boostFillEl.style.width = '100%';
+        boostFillEl.style.background = 'linear-gradient(90deg,#ffd166,#ffffff)';
+      } else if (me.boostCooldown > 0) {
+        boostStateEl.textContent = `${me.boostCooldown.toFixed(1)}s`;
+        boostStateEl.style.color = '#8b949e';
+        const pct = Math.max(0, Math.min(100, (1 - me.boostCooldown / BOOST_COOLDOWN) * 100));
+        boostFillEl.style.width = `${pct}%`;
+        boostFillEl.style.background = 'rgba(0,229,255,0.45)';
+      } else {
+        boostStateEl.textContent = 'READY';
+        boostStateEl.style.color = '#00ff88';
+        boostFillEl.style.width = '100%';
+        boostFillEl.style.background = 'linear-gradient(90deg,#00e5ff,#00ff88)';
+      }
+    } else {
+      boostStateEl.textContent = 'OFFLINE';
+      boostStateEl.style.color = '#ff3366';
+      boostFillEl.style.width = '0%';
+    }
+
+    // Compact leaderboard
+    let html = '';
+    for (let i = 0; i < sorted.length; i++) {
+      const p = sorted[i];
+      const isMe = p.id === myId;
+      html +=
+        `<div class="lb-row${isMe ? ' me' : ''}${p.alive ? '' : ' dead'}">` +
+        `<span class="lb-rank">${i + 1}</span>` +
+        `<span class="lb-dot" style="background:${p.color};box-shadow:0 0 6px ${p.color}"></span>` +
+        `<span class="lb-name">${escapeHtml(p.name)}</span>` +
+        `<span class="lb-time">${p.alive ? 'ALIVE' : formatTime(p.survivalTime)}</span>` +
+        `</div>`;
+    }
+    lbListEl.innerHTML = html;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function render() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+
+    ctx.fillStyle = '#06080d';
+    ctx.fillRect(0, 0, w, h);
+
+    if (!joined) return;
+
     ctx.save();
-    ctx.font=`900 ${ft.size}px -apple-system, sans-serif`;
-    ctx.fillStyle=ft.color;
-    ctx.globalAlpha=Math.max(0, ft.alpha);
-    ctx.textAlign='center';
-    ctx.fillText(ft.text, ft.x, ft.y);
+    let sx = 0, sy = 0;
+    if (shakeTime > 0) {
+      sx = (Math.random() - 0.5) * shakeMag * 2;
+      sy = (Math.random() - 0.5) * shakeMag * 2;
+    }
+    ctx.translate(w / 2 - camX + sx, h / 2 - camY + sy);
+
+    // 1) Arena Grid & Floor
+    const viewMinX = Math.max(0, Math.floor((camX - w / 2) / 100) * 100);
+    const viewMaxX = Math.min(arenaSize, Math.ceil((camX + w / 2) / 100) * 100);
+    const viewMinY = Math.max(0, Math.floor((camY - h / 2) / 100) * 100);
+    const viewMaxY = Math.min(arenaSize, Math.ceil((camY + h / 2) / 100) * 100);
+
+    ctx.strokeStyle = '#0e1520';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = viewMinX; x <= viewMaxX; x += 100) {
+      ctx.moveTo(x, viewMinY);
+      ctx.lineTo(x, viewMaxY);
+    }
+    for (let y = viewMinY; y <= viewMaxY; y += 100) {
+      ctx.moveTo(viewMinX, y);
+      ctx.lineTo(viewMaxX, y);
+    }
+    ctx.stroke();
+
+    // Arena outer danger zone shading & glowing boundary wall
+    ctx.strokeStyle = '#ff3366';
+    ctx.lineWidth = 4;
+    ctx.shadowColor = '#ff3366';
+    ctx.shadowBlur = 18;
+    ctx.strokeRect(0, 0, arenaSize, arenaSize);
+    ctx.shadowBlur = 0;
+
+    // 2) Permanent Trails
+    const trailWidth = trailRadius * 2;
+    for (let i = 0; i < players.length; i++) {
+      const p = players[i];
+      if (!p.trail || p.trail.length === 0) continue;
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.globalAlpha = p.alive ? 1 : 0.48;
+
+      // Outer neon glow
+      ctx.beginPath();
+      ctx.moveTo(p.trail[0][0], p.trail[0][1]);
+      for (let j = 1; j < p.trail.length; j++) {
+        ctx.lineTo(p.trail[j][0], p.trail[j][1]);
+      }
+      if (p.alive) {
+        ctx.lineTo(p.renderX, p.renderY);
+      }
+
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = trailWidth;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = p.alive ? (p.boosting ? 18 : 10) : 4;
+      ctx.stroke();
+
+      // Bright inner core
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = p.alive ? 'rgba(255,255,255,0.65)' : 'rgba(255,255,255,0.2)';
+      ctx.lineWidth = trailWidth * 0.36;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3) Shockwaves & Particles
+    for (let i = 0; i < shockwaves.length; i++) {
+      const sw = shockwaves[i];
+      ctx.save();
+      ctx.globalAlpha = sw.life / sw.maxLife;
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (let i = 0; i < particles.length; i++) {
+      const pt = particles[i];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 4) Living Snake Heads & Steering Guide
+    for (let i = 0; i < players.length; i++) {
+      const p = players[i];
+      if (!p.alive) continue;
+
+      const isMe = p.id === myId;
+
+      // Subtle steering line for local player
+      if (isMe) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 6]);
+        ctx.beginPath();
+        ctx.moveTo(p.renderX, p.renderY);
+        ctx.lineTo(
+          p.renderX + Math.cos(desiredAngle) * 75,
+          p.renderY + Math.sin(desiredAngle) * 75
+        );
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Lightcycle / Snake Head
+      ctx.save();
+      ctx.translate(p.renderX, p.renderY);
+      ctx.rotate(p.renderAngle);
+
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = p.boosting ? 22 : 12;
+      ctx.fillStyle = p.color;
+
+      ctx.beginPath();
+      ctx.arc(0, 0, headRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Forward directional nose
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(headRadius + 4, 0);
+      ctx.lineTo(-2, -headRadius * 0.65);
+      ctx.lineTo(-2, headRadius * 0.65);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Nameplate
+      ctx.save();
+      ctx.font = '700 11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isMe ? '#ffffff' : 'rgba(240,246,252,0.75)';
+      ctx.fillText(p.name, p.renderX, p.renderY - 14);
+      ctx.restore();
+    }
+
     ctx.restore();
-    if(ft.alpha<=0.04) floatingTexts.splice(i,1);
   }
 
-  ctx.restore();
-
-  // Danger zone vignette
-  if(me&&alive){
-    const distC=Math.hypot(me.x-WORLD/2,me.y-WORLD/2);
-    if(distC<CENTER_RADIUS){
-      const vp=0.3+0.3*Math.sin(Date.now()*0.005);
-      const grad=ctx.createRadialGradient(canvas.width/2,canvas.height/2,canvas.width*0.2,canvas.width/2,canvas.height/2,canvas.width*0.72);
-      grad.addColorStop(0,'rgba(255,20,50,0)'); grad.addColorStop(1,`rgba(255,20,50,${vp})`);
-      ctx.fillStyle=grad; ctx.fillRect(0,0,canvas.width,canvas.height);
-    }
-  }
-}
-
-function drawBlob(x,y,r,color,name,level,hpFrac,skinImg){
-  ctx.save(); ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.closePath(); ctx.clip();
-  if(skinImg){ctx.imageSmoothingEnabled=false;ctx.drawImage(skinImg,x-r,y-r,r*2,r*2);}
-  else{ctx.fillStyle=color;ctx.fillRect(x-r,y-r,r*2,r*2);}
-  ctx.restore();
-
-  // Outer bezel / hardware rim
-  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.lineWidth=2.5; ctx.strokeStyle='rgba(0,0,0,0.5)'; ctx.stroke();
-  ctx.beginPath(); ctx.arc(x,y,r+1,0,Math.PI*2); ctx.lineWidth=1; ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.stroke();
-
-  if(name){
-    ctx.fillStyle='#ffffff';
-    ctx.font='900 '+Math.max(10.5,r*0.38)+'px -apple-system, sans-serif';
-    ctx.textAlign='center';
-    ctx.shadowColor='rgba(0,0,0,0.8)'; ctx.shadowBlur=3;
-    ctx.fillText(name+(level?' L'+level:''),x,y+4);
-    ctx.shadowBlur=0;
-  }
-  if(hpFrac!=null){
-    ctx.fillStyle='rgba(11,15,20,0.8)'; ctx.fillRect(x-r,y-r-11,r*2,5.5);
-    ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=1; ctx.strokeRect(x-r,y-r-11,r*2,5.5);
-    ctx.fillStyle=hpFrac>0.35?'#00ff88':'#ff3366'; ctx.fillRect(x-r,y-r-11,r*2*Math.max(0,hpFrac),5.5);
-  }
-}
-
-function drawUpgradeVisuals(x,y,r,u,mine){
-  if(!u) return;
-  const t=Date.now(), TAU=Math.PI*2;
-  ctx.save();
-  // Magnet: faint ring showing pickup range
-  const mag=(u.magnet||0)*60+(u.glutton?100:0);
-  if(mag>0){ ctx.beginPath(); ctx.arc(x,y,r+mag,0,TAU); ctx.strokeStyle='rgba(139,213,255,0.16)'; ctx.lineWidth=1.5; ctx.setLineDash([3,7]); ctx.stroke(); ctx.setLineDash([]); }
-  // Regen: soft green aura
-  if(u.regen>0){ ctx.beginPath(); ctx.arc(x,y,r+4,0,TAU); ctx.strokeStyle=`rgba(0,255,136,${0.22+0.12*Math.sin(t*0.004)})`; ctx.lineWidth=2+u.regen*2; ctx.stroke(); }
-  // Max HP: red inner ring gets thicker
-  if(u.vitality>0){ ctx.beginPath(); ctx.arc(x,y,r-3,0,TAU); ctx.strokeStyle='rgba(255,51,102,0.55)'; ctx.lineWidth=u.vitality; ctx.stroke(); }
-  // Damage: red dashes spinning around the blob
-  if(u.power>0){ ctx.beginPath(); ctx.arc(x,y,r+10,t*0.002,t*0.002+TAU); ctx.strokeStyle='rgba(255,60,90,0.8)'; ctx.lineWidth=1.5+u.power; ctx.setLineDash([6,Math.max(4,18-u.power*4)]); ctx.stroke(); ctx.setLineDash([]); }
-  // Speed: cyan wings on both sides
-  if(u.swift>0){
-    ctx.fillStyle='rgba(0,229,255,0.75)';
-    [-1,1].forEach(side=>{ for(let k=0;k<u.swift;k++){
-      const ox=x+side*(r+2+k*5), w=6+k*2;
-      ctx.beginPath(); ctx.moveTo(ox,y-w); ctx.lineTo(ox+side*(8+k*3),y); ctx.lineTo(ox,y+w); ctx.closePath(); ctx.fill();
-    }});
-  }
-  // Armor: metal plates around the body
-  if(u.armor>0){
-    const plates=u.armor*4, len=TAU/plates*0.62, rot=t*0.0003;
-    for(let k=0;k<plates;k++){
-      const a=rot+k*TAU/plates;
-      ctx.beginPath(); ctx.arc(x,y,r+3,a,a+len); ctx.strokeStyle='#2b3440'; ctx.lineWidth=5+u.armor*2; ctx.stroke();
-      ctx.beginPath(); ctx.arc(x,y,r+3,a,a+len); ctx.strokeStyle='#c9d1d9'; ctx.lineWidth=2+u.armor*2; ctx.stroke();
-    }
-  }
-  // Fortress: gold outer ring
-  if(u.fortress>0){ ctx.beginPath(); ctx.arc(x,y,r+14,0,TAU); ctx.strokeStyle='rgba(255,209,102,0.7)'; ctx.lineWidth=2.5; ctx.stroke(); }
-  // Lifesteal: blood drops at the bottom edge
-  if(u.lifesteal>0){
-    ctx.fillStyle='#ff2a55';
-    for(let k=0;k<u.lifesteal*2;k++){
-      const a=Math.PI*(0.22+0.56*(k/Math.max(1,u.lifesteal*2-1||1))), dy=3+3*Math.sin(t*0.005+k);
-      ctx.beginPath(); ctx.arc(x+Math.cos(a)*(r+2),y+Math.sin(a)*(r+2)+dy,2.6,0,TAU); ctx.fill();
-    }
-  }
-  // XP boost: gold sparkles orbiting
-  const sp=Math.min(6,(u.feast||0)+(u.snack||0)+(u.glutton||0)*2);
-  if(sp>0){
-    ctx.fillStyle='#ffd166';
-    for(let k=0;k<sp;k++){ const a=t*0.0016+k*TAU/sp; ctx.beginPath(); ctx.arc(x+Math.cos(a)*(r+18),y+Math.sin(a)*(r+18),2.2,0,TAU); ctx.fill(); }
-  }
-  ctx.restore();
-}
-function drawBuildBadges(x,y,r,upgrades){
-  if(!upgrades) return;
-  const pathMeta={Damage:{label:'D',color:'#ff5d7d'},Speed:{label:'S',color:'#00e5ff'},Tank:{label:'T',color:'#ffd166'},Growth:{label:'G',color:'#00ff88'},Minions:{label:'M',color:'#b388ff'},Vampire:{label:'V',color:'#ff3366'},Combo:{label:'C',color:'#ffffff'}};
-  const ranks={};
-  UPGRADE_POOL.forEach(upgrade=>{
-    if((upgrades[upgrade.id]||0)>0) ranks[upgrade.path]=Math.max(ranks[upgrade.path]||0,upgrade.tier);
-  });
-  const active=Object.keys(pathMeta).filter(path=>ranks[path]);
-  if(!active.length) return;
-  const spacing=17, start=x-((active.length-1)*spacing)/2;
-  ctx.save();
-  ctx.font='900 8px -apple-system, sans-serif';
-  ctx.textAlign='center';
-  ctx.textBaseline='middle';
-  active.forEach((path,index)=>{
-    const meta=pathMeta[path], bx=start+index*spacing, by=y-r-23;
-    ctx.beginPath(); ctx.arc(bx,by,6.5,0,Math.PI*2);
-    ctx.fillStyle=meta.color; ctx.fill();
-    ctx.fillStyle='#071018'; ctx.fillText(meta.label+Math.min(9,ranks[path]),bx,by+0.5);
-  });
-  ctx.restore();
-}
-
-let lastBoardSig='';
-function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function updateBoard(){
-  const all=[...(me?[{name:me.name+' (you)',level:me.level}]:[]),
-    ...Object.values(peers).map(p=>({name:p.name||'?',level:p.level||1})),
-    ...Object.values(bots).filter(b=>!b.down).map(b=>({name:b.name,level:b.level||1}))];
-  all.sort((a,b)=>b.level-a.level);
-  const top=all.slice(0,6), sig=JSON.stringify(top);
-  if(sig===lastBoardSig) return;
-  lastBoardSig=sig;
-  document.getElementById('rows').innerHTML=top.map(p=>
-    `<div class="row"><span>${esc(p.name)}</span><span style="color:var(--neon)">Lv ${p.level}</span></div>`).join('');
-}
+  requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
